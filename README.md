@@ -1,6 +1,6 @@
 # mhaeubl-spec.github.io
 
-## Fjordheim saga
+## Fjordheim-Saga
 
-A small 3D viking roleplaying game that runs in the browser: [viking-game/](viking-game/).
-You play Eira, the smallest viking in a village of very strong men, and solve quests with ideas instead of muscles.
+Ein kleines 3D-Wikinger-Rollenspiel für den Browser, auf Deutsch: [viking-game/](viking-game/).
+Du spielst Eira, die kleinste Wikingerin in einem Dorf voller sehr starker Männer, und löst Aufgaben mit Ideen statt Muskeln.
