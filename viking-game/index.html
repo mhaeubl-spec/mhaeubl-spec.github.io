@@ -84,7 +84,36 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
 #tbtns{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,64px);gap:10px;pointer-events:auto}
 #tbtns button{width:64px;height:64px;border-radius:50%;padding:0;text-align:center;font-size:14px;background:rgba(90,58,28,.85)}
 #tbtns button.atk{background:rgba(179,65,46,.9)}
-#bMenu{margin-left:auto;pointer-events:auto;min-height:36px;padding:4px 12px;font-size:14px;text-align:center}
+.hbtns{display:flex;gap:6px;margin-top:8px;pointer-events:auto}
+.hbtns button{flex:1 1 auto;min-width:0;min-height:34px;padding:4px 8px;font-size:14px;text-align:center;white-space:nowrap}
+@media (max-width:520px){.hbtns button{font-size:12.5px;padding:4px 5px}}
+.lbl.isle em{font-size:30px}.lbl.isle span{font-size:13px;color:#e9f4ff}
+#gear{background:rgba(6,14,20,.62);padding:12px 0}
+.invbox{margin:auto;width:min(900px,calc(100% - 24px));max-height:calc(100% - 8px);overflow:auto;padding:16px 18px}
+.invhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.invhead h2{font:400 34px/1 "Pirata One",serif;color:var(--gold);margin:0;flex:1 1 auto}
+.purse{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:18px}
+.invhead button{text-align:center;min-width:110px}
+.invsub{margin:0 0 10px;color:var(--muted);font-size:15px;min-height:1.45em}
+.invsub.note{color:var(--gold)}
+.invgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.invgrid h3{font:400 23px/1 "Pirata One",serif;color:var(--gold);margin:6px 0 4px}
+.gstats{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--muted);margin:0 0 6px}
+.gstats b{color:var(--ink)}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(217,173,87,.25)}
+.item .ic{width:42px;height:42px;flex:none;border-radius:8px;background:#1a110a;border:1px solid #5b4426;display:grid;place-items:center}
+.item .ic svg{width:27px;height:27px}
+.item .tx{flex:1 1 auto}
+.item .tx .sl{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.item .tx b{display:block;font-size:16px;line-height:1.2}
+.item .tx small{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.item .tx small.st{color:var(--ink)}
+.up{color:#8be38b}.dn{color:#ff8a7a}
+.item .bt{display:flex;flex-direction:column;gap:4px;flex:none}
+.item button{min-height:36px;padding:4px 10px;font-size:14px;text-align:center;min-width:112px}
+.item button:disabled{opacity:.45;cursor:default}
+.item.empty .tx b{color:var(--muted);font-weight:400;font-style:italic}
+.empty-note{color:var(--muted);font-size:14px;padding:8px 0;border-top:1px solid rgba(217,173,87,.25)}
 #menu{background:rgba(6,14,20,.6);padding:16px 0}
 .menu{text-align:left;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto}
 .menu h2,.menu>p{text-align:center}
@@ -102,6 +131,7 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
   #quests{padding:8px 10px}#quests .q{font-size:13px}
   #prompt{bottom:calc(170px + env(safe-area-inset-bottom,0px));font-size:14px}
   .keys{display:none}
+  .invgrid{grid-template-columns:1fr}.invhead h2{font-size:28px}.invbox{padding:12px}.item button{min-width:96px}
   #toast{top:auto;bottom:calc(230px + env(safe-area-inset-bottom,0px));padding:8px 14px}#toast b{font-size:21px}
 }
 @media (prefers-reduced-motion:reduce){#toast,#flash,.bar i{transition:none}}
@@ -122,8 +152,8 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
       <span title="Silber"><i class="ico coin"></i><b id="coins">0</b></span>
       <span title="Honigkuchen"><i class="ico cake"></i><b id="cakes">1</b></span>
       <span id="ideaBox" class="off" title="Geistesblitz"><i class="ico rune"></i><b id="ideaT">keine Idee</b></span>
-      <button id="bMenu" type="button">Menü</button>
     </div>
+    <div class="hbtns"><button id="bGear" type="button">Ausrüstung</button><button id="bMenu" type="button">Menü</button></div>
   </div>
   <div id="right">
     <canvas id="mm" width="160" height="160"></canvas>
@@ -166,6 +196,7 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
       <span><kbd>E</kbd>reden</span>
       <span><kbd>Q</kbd>Geistesblitz</span>
       <span><kbd>R</kbd>Honigkuchen essen</span>
+      <span><kbd>I</kbd>Ausrüstung</span>
       <span><kbd>Umschalt</kbd>rennen</span>
       <span><kbd>M</kbd>Ton an/aus</span>
       <span><kbd>Esc</kbd>Menü und Spielstände</span>
@@ -182,8 +213,19 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
   </div>
 </div>
 
+<div id="gear" class="overlay" hidden>
+  <div class="panel invbox" role="dialog" aria-labelledby="gearT">
+    <div class="invhead"><h2 id="gearT">Ausrüstung</h2><span class="purse" title="Silber"><i class="ico coin"></i><b id="gearCoins">0</b></span><button id="bGearClose" type="button">Schließen</button></div>
+    <p class="invsub" id="gearSub"></p>
+    <div class="invgrid">
+      <section><h3 id="gearLT">Angelegt</h3><div class="gstats" id="gearStats"></div><div id="gearL"></div></section>
+      <section><h3 id="gearRT">Rucksack</h3><div id="gearR"></div></section>
+    </div>
+  </div>
+</div>
+
 <div id="dead" class="overlay" hidden>
-  <div class="box panel"><h2>Platt wie eine Flunder!</h2><p>Torvald trägt Eira nach Hause ins Langhaus. Eine Nacht guter Schlaf, und sie steht wieder auf den Beinen.</p></div>
+  <div class="box panel"><h2>Platt wie eine Flunder!</h2><p id="deadP">Torvald trägt Eira nach Hause ins Langhaus. Eine Nacht guter Schlaf, und sie steht wieder auf den Beinen.</p></div>
 </div>
 
 <div id="win" class="overlay" hidden>
@@ -216,7 +258,7 @@ const VILLAGE={x:0,z:10}, CAMP={x:56,z:2}, HILL={x:-38,z:-36}, HUT={x:-29,z:-27}
 const DENS=[{x:-12,z:-42},{x:22,z:-38}];
 const LOGS=[{x:-20,z:-14},{x:16,z:-21},{x:-4,z:-31}];
 
-function groundH(x,z){
+function mainH(x,z){
   const d=Math.hypot(x,z*1.05);
   const m=1-sstep(55,82,d);
   const n=1.3*Math.sin(x*.07+1.3)*Math.cos(z*.06-.4)+.6*Math.sin(x*.16+z*.11)+.35*Math.cos(x*.31-z*.27);
@@ -226,12 +268,51 @@ function groundH(x,z){
   h=lerp(h,1.8,sstep(14,7,Math.hypot(x-CAMP.x,z-CAMP.z)));
   return h;
 }
+// the other islands of the fjord; peaks are [along the dock direction, sideways, height, spread] from the island centre
+const ISLANDS=[
+  {id:'bernstein',name:'Bernsteinholm',x:140,z:92,r:46,biome:'sand',seed:1.7,base:2.1,flat:1.9,peaks:[[-12,8,5,260],[-4,-16,3,140]],silver:40},
+  {id:'rabenfels',name:'Rabenfels',x:-140,z:98,r:42,biome:'rock',seed:4.1,base:2.8,flat:2.4,peaks:[[-12,-3,15,200],[-2,15,6,120]],silver:70},
+  {id:'frost',name:'Frostholm',x:12,z:-170,r:48,biome:'snow',seed:2.9,base:2.5,flat:2.2,peaks:[[-14,0,11,320],[0,-18,5,140]],silver:110}];
+function isleH(I,x,z){
+  const dx=x-I.x,dz=z-I.z,d0=Math.hypot(dx,dz);if(d0>I.r+30)return -9;
+  const a=Math.atan2(dz,dx),d=d0*(1+.12*Math.sin(a*3+I.seed)+.06*Math.sin(a*5+I.seed*2.3));
+  const m=1-sstep(I.r*.55,I.r,d);
+  const n=1.1*Math.sin(x*.09+I.seed)*Math.cos(z*.08-I.seed)+.5*Math.sin(x*.21+z*.17);
+  let h=lerp(-6,I.base+n,m);
+  for(const [px,pz,ph,pw] of I.pk)h+=ph*Math.exp(-((x-px)**2+(z-pz)**2)/pw)*m;
+  if(I.yard)h=lerp(h,I.flat,sstep(13,7.5,Math.hypot(x-I.yard.x,z-I.yard.z)));
+  return h;
+}
+for(const I of ISLANDS){
+  const l=Math.hypot(I.x,I.z);I.dx=-I.x/l;I.dz=-I.z/l;I.px=-I.dz;I.pz=I.dx; // dock faces the home island
+  I.pk=I.peaks.map(([u,v,ph,pw])=>[I.x+I.dx*u+I.px*v,I.z+I.dz*u+I.pz*v,ph,pw]);
+  let s=24;for(let t=0;t<80;t+=.1)if(isleH(I,I.x+I.dx*t,I.z+I.dz*t)<.15){s=t;break;}
+  I.sx=I.x+I.dx*s;I.sz=I.z+I.dz*s;I.at=(u,v)=>[I.sx+I.dx*u+I.px*v,I.sz+I.dz*u+I.pz*v]; // u: out to sea, v: sideways
+  const [yx,yz]=I.at(-13,0);I.yard={x:yx,z:yz};
+}
+function groundH(x,z){
+  const h=mainH(x,z);if(h>-5.9)return h;
+  let b=h;for(const I of ISLANDS){const v=isleH(I,x,z);if(v>b)b=v;}return b;
+}
+const isleOf=(x,z)=>ISLANDS.find(I=>Math.hypot(x-I.x,z-I.z)<I.r+18)||null;
 let shoreZ=60; for(let z=30;z<95;z+=.1){if(groundH(0,z)<.15){shoreZ=z;break;}}
 let shoreX=64; for(let x=40;x<95;x+=.1){if(groundH(x,CAMP.z)<0){shoreX=x;break;}}
-const SHIP_STUCK={x:0,z:shoreZ+.6}, SHIP_FLOAT={x:0,z:shoreZ+17};
-const SHIP_Y=.72; // keeps the hull rim well above the highest waves
 const PIER={x0:5.3,x1:7.6,z0:shoreZ-3.5,z1:shoreZ+13,y:.85};
-function walkH(x,z){const h=groundH(x,z);return(x>PIER.x0&&x<PIER.x1&&z>PIER.z0&&z<PIER.z1)?Math.max(h,PIER.y):h;}
+const SHIP_STUCK={x:0,z:shoreZ+.6}, SHIP_FLOAT={x:PIER.x0-2.3,z:shoreZ+8};
+const SHIP_Y=.72; // keeps the hull rim well above the highest waves
+const IPIERS=ISLANDS.map(I=>({x:I.sx,z:I.sz,dx:I.dx,dz:I.dz,px:I.px,pz:I.pz}));
+function onPier(x,z,m=0){
+  if(x>PIER.x0-m&&x<PIER.x1+m&&z>PIER.z0-m&&z<PIER.z1+m)return true;
+  for(const p of IPIERS){const rx=x-p.x,rz=z-p.z;if(Math.abs(rx)>20||Math.abs(rz)>20)continue;
+    const u=rx*p.dx+rz*p.dz,v=rx*p.px+rz*p.pz;if(u>-3.5-m&&u<13+m&&Math.abs(v)<1.15+m)return true;}
+  return false;
+}
+function walkH(x,z){const h=groundH(x,z);return onPier(x,z)?Math.max(h,PIER.y):h;}
+// berths: where the longship ties up (b*) and where Eira steps on and off (p*)
+const DOCKS=[{id:'fjordheim',name:'Fjordheim',bx:SHIP_FLOAT.x,bz:SHIP_FLOAT.z,bh:0,px:PIER.x0+.45,pz:shoreZ+8,pf:Math.PI,ux:0,uz:1}];
+for(const I of ISLANDS){const [bx,bz]=I.at(8,-3.45),[px,pz]=I.at(8,-.7);
+  I.dock={id:I.id,name:I.name,bx,bz,bh:Math.atan2(I.dx,I.dz),px,pz,pf:Math.atan2(-I.dx,-I.dz),ux:I.dx,uz:I.dz};DOCKS.push(I.dock);}
+const dockById=id=>DOCKS.find(d=>d.id===id)||DOCKS[0];
 const PATHS=[
   [[0,14],[0,30],[.5,shoreZ-1]],
   [[-8,6],[-14,-2],[-18,-12],[-24,-20],[-27,-24]],
@@ -240,6 +321,7 @@ const PATHS=[
   [[5,shoreZ-6],[6.4,PIER.z0]]];
 function segDist(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,t=clamp(((px-ax)*dx+(pz-az)*dz)/l,0,1);return Math.hypot(px-ax-dx*t,pz-az-dz*t);}
 function pathDist(x,z){let d=1e9;for(const p of PATHS)for(let i=0;i<p.length-1;i++)d=Math.min(d,segDist(x,z,p[i][0],p[i][1],p[i+1][0],p[i+1][1]));return d;}
+for(const I of ISLANDS){const [ax,az]=I.at(-3.5,0);PATHS.push([[I.yard.x,I.yard.z],[ax,az]]);}
 
 /* ---------------- renderer ---------------- */
 const canvas=$('c');
@@ -380,13 +462,19 @@ const stat=new T.Group(); // static scenery, merged at the end
 /* ---------------- terrain ---------------- */
 function noise2(x,z){return Math.sin(x*.05+Math.cos(z*.04)*2)*.5+Math.sin(z*.07+x*.03)*.3+Math.sin((x-z)*.13)*.2;}
 function forestness(x,z){return sstep(6,-8,z)*sstep(30,40,Math.hypot(x-VILLAGE.x,z-VILLAGE.z));}
+const slopeAt=(x,z)=>Math.hypot(groundH(x+.5,z)-groundH(x-.5,z),groundH(x,z+.5)-groundH(x,z-.5));
+const terrMat=new T.MeshLambertMaterial({vertexColors:true,map:TX.grass});
+function buildTerrain(cx,cz,size,segs,paint){
+  const geo=new T.PlaneGeometry(size,size,segs,segs);geo.rotateX(-Math.PI/2);geo.translate(cx,0,cz);
+  const pos=geo.attributes.position,col=new Float32Array(pos.count*3),c=new T.Color();
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=groundH(x,z);pos.setY(i,h);paint(x,z,h,c);c.multiplyScalar(1.12);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  geo.setAttribute('color',new T.BufferAttribute(col,3));geo.computeVertexNormals();
+  const t=new T.Mesh(geo,terrMat);t.receiveShadow=true;scene.add(t);return t;
+}
 {
-  const geo=new T.PlaneGeometry(240,240,180,180); geo.rotateX(-Math.PI/2);
-  const pos=geo.attributes.position, col=new Float32Array(pos.count*3), c=new T.Color();
   const C=s=>new T.Color(s);
   const deep=C('#4d6a6a'),under=C('#8c7a58'),wet=C('#a48d66'),sand=C('#e3cf98'),g1=C('#79ad4b'),g2=C('#5b8f37'),dry=C('#a2b45c'),ff=C('#47692c'),rock=C('#8a857a'),dirt=C('#8d6c45'),flowerTint=C('#8fae56');
-  for(let i=0;i<pos.count;i++){
-    const x=pos.getX(i),z=pos.getZ(i),h=groundH(x,z); pos.setY(i,h);
+  buildTerrain(0,0,240,180,(x,z,h,c)=>{
     if(h<-2)c.copy(deep);else if(h<-.2)c.copy(under).lerp(deep,sstep(-.2,-2,h));else if(h<.3)c.copy(wet);
     else if(h<1.05)c.copy(sand).lerp(wet,sstep(.6,.3,h));
     else{
@@ -394,18 +482,27 @@ function forestness(x,z){return sstep(6,-8,z)*sstep(30,40,Math.hypot(x-VILLAGE.x
       if(n>.55)c.lerp(dry,sstep(.55,.85,n)*.7);
       c.lerp(ff,forestness(x,z)*.75);
       if(h<1.4)c.lerp(sand,sstep(1.4,1.05,h));
-      const sl=Math.hypot(groundH(x+.5,z)-groundH(x-.5,z),groundH(x,z+.5)-groundH(x,z-.5));
-      c.lerp(rock,Math.max(sstep(.55,.95,sl),sstep(10,12.5,h)*.8));
+      c.lerp(rock,Math.max(sstep(.55,.95,slopeAt(x,z)),sstep(10,12.5,h)*.8));
       if(Math.sin(x*.4)*Math.sin(z*.37)>.85)c.lerp(flowerTint,.4);
     }
     const dv=Math.hypot(x-VILLAGE.x,z-VILLAGE.z); if(dv<17&&h>.3)c.lerp(dirt,sstep(17,9,dv)*.5);
     const pd=pathDist(x,z); if(h>.3&&pd<2.4)c.lerp(dirt,sstep(2.4,1.1,pd)*.8);
     if(Math.hypot(x-CAMP.x,z-CAMP.z)<10)c.lerp(sand,.6);
-    c.multiplyScalar(1.12);
-    col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
-  }
-  geo.setAttribute('color',new T.BufferAttribute(col,3)); geo.computeVertexNormals();
-  const t=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,map:TX.grass})); t.receiveShadow=true; scene.add(t);
+  });
+  const PAL={
+    sand:{wet:'#b49a6c',sand:'#ecd9a2',g1:'#a3b85c',g2:'#86a046',dry:'#cfc27c',rock:'#a39682',dirt:'#b89a6a',s0:.6,s1:1,h0:6,hk:.5,top:1.7},
+    rock:{wet:'#8a8070',sand:'#b9b2a0',g1:'#6f8d48',g2:'#557236',dry:'#8d9660',rock:'#6e6b67',dirt:'#7d6a52',s0:.45,s1:.8,h0:7,hk:.9,top:1.1},
+    snow:{wet:'#8f8a80',sand:'#a8a49b',g1:'#eef3f6',g2:'#dde7ee',dry:'#cad6de',rock:'#7f8792',dirt:'#b9c1c7',s0:.7,s1:1.1,h0:99,hk:0,top:1.1}};
+  for(const I of ISLANDS){const p={};for(const [k,v] of Object.entries(PAL[I.biome]))p[k]=typeof v==='string'?C(v):v;
+    buildTerrain(I.x,I.z,2*(I.r+12),Math.round((I.r+12)*1.3),(x,z,h,c)=>{
+      if(h<-2)c.copy(deep);else if(h<-.2)c.copy(under).lerp(deep,sstep(-.2,-2,h));else if(h<.3)c.copy(p.wet);
+      else if(h<p.top)c.copy(p.sand).lerp(p.wet,sstep(.6,.3,h));
+      else{const n=noise2(x,z);c.copy(p.g1).lerp(p.g2,.5+.5*n);if(n>.45)c.lerp(p.dry,sstep(.45,.85,n)*.7);
+        if(h<p.top+.4)c.lerp(p.sand,sstep(p.top+.4,p.top,h));
+        c.lerp(p.rock,Math.max(sstep(p.s0,p.s1,slopeAt(x,z)),sstep(p.h0,p.h0+2.5,h)*p.hk));}
+      const dy=Math.hypot(x-I.yard.x,z-I.yard.z);if(dy<10&&h>.3)c.lerp(p.dirt,sstep(10,6,dy)*.55);
+      const pd=pathDist(x,z);if(h>.3&&pd<2.2)c.lerp(p.dirt,sstep(2.2,1,pd)*.7);
+    });}
 }
 
 /* ---------------- water ---------------- */
@@ -413,27 +510,31 @@ const waveY=(x,z,t)=>Math.sin(x*.15+t*1.3)*.12+Math.cos(z*.13+t*1.1)*.12+Math.si
 const waterGeo=new T.PlaneGeometry(1100,1100,110,110); waterGeo.rotateX(-Math.PI/2);
 const water=new T.Mesh(waterGeo,new T.MeshPhongMaterial({color:'#1b678f',transparent:true,opacity:.9,flatShading:true,shininess:90,specular:'#d2f0ff'}));
 water.receiveShadow=true; water.renderOrder=1; scene.add(water);
-const shallowGeo=new T.PlaneGeometry(240,240,80,80); shallowGeo.rotateX(-Math.PI/2);
-let foamMat;
-{
-  const N=512,sc=document.createElement('canvas'),fc=document.createElement('canvas');sc.width=sc.height=fc.width=fc.height=N;
+const shallowGeos=[],foamMats=[];
+function makeShallows(cx,cz,size,segs,N){
+  const geo=new T.PlaneGeometry(size,size,segs,segs);geo.rotateX(-Math.PI/2);geo.translate(cx,0,cz);
+  const sc=document.createElement('canvas'),fc=document.createElement('canvas');sc.width=sc.height=fc.width=fc.height=N;
   const sx=sc.getContext('2d'),fx=fc.getContext('2d'),si=sx.createImageData(N,N),fi=fx.createImageData(N,N);
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-120+(i+.5)/N*240,z=-120+(j+.5)/N*240,h=groundH(x,z),o=(j*N+i)*4;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=cx-size/2+(i+.5)/N*size,z=cz-size/2+(j+.5)/N*size,h=groundH(x,z),o=(j*N+i)*4;
     if(h<.3){const a=clamp((4.5+h)/4.5,0,1);si.data[o]=70;si.data[o+1]=205;si.data[o+2]=195;si.data[o+3]=a*a*150|0;}
     const nz=.6+.4*Math.sin(x*2.3+z*1.7)*Math.sin(x*1.1-z*2.9);
     let fa=0;if(h>-.4&&h<.25)fa=sstep(-.4,-.1,h)*sstep(.25,.05,h)*nz;else if(h>-1.3&&h<-.7)fa=sstep(-1.3,-1,h)*sstep(-.7,-.9,h)*.55*nz;
     fi.data[o]=fi.data[o+1]=fi.data[o+2]=255;fi.data[o+3]=fa*230|0;}
   sx.putImageData(si,0,0);fx.putImageData(fi,0,0);
   const st=new T.CanvasTexture(sc),ft=new T.CanvasTexture(fc);st.colorSpace=ft.colorSpace=T.SRGBColorSpace;
-  const sh=new T.Mesh(shallowGeo,new T.MeshBasicMaterial({map:st,transparent:true,depthWrite:false}));sh.renderOrder=2;scene.add(sh);
-  foamMat=new T.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false});const fm=new T.Mesh(shallowGeo,foamMat);fm.position.y=.015;fm.renderOrder=3;scene.add(fm);
+  const sh=new T.Mesh(geo,new T.MeshBasicMaterial({map:st,transparent:true,depthWrite:false}));sh.renderOrder=2;scene.add(sh);
+  const fm=new T.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false});foamMats.push(fm);const f=new T.Mesh(geo,fm);f.position.y=.015;f.renderOrder=3;scene.add(f);
+  shallowGeos.push({p:geo.attributes.position,b:Float32Array.from(geo.attributes.position.array),cx,cz,size});
 }
+makeShallows(0,0,240,80,512);
+for(const I of ISLANDS)makeShallows(I.x,I.z,2*(I.r+12),44,256);
 const wpos=waterGeo.attributes.position, wbase=Float32Array.from(wpos.array);
-const spos=shallowGeo.attributes.position, sbase=Float32Array.from(spos.array);
 function updateWater(t){
   for(let i=0;i<wpos.count;i++){const x=wbase[i*3],z=wbase[i*3+2];wpos.array[i*3+1]=waveY(x,z,t);}
-  for(let i=0;i<spos.count;i++){const x=sbase[i*3],z=sbase[i*3+2];spos.array[i*3+1]=waveY(x,z,t)+.03;}
-  wpos.needsUpdate=true;spos.needsUpdate=true;foamMat.opacity=.65+.35*Math.sin(t*1.3);
+  wpos.needsUpdate=true;
+  for(const s of shallowGeos){if(Math.hypot(s.cx-camera.position.x,s.cz-camera.position.z)>s.size*.7+250)continue;
+    for(let i=0;i<s.p.count;i++){const x=s.b[i*3],z=s.b[i*3+2];s.p.array[i*3+1]=waveY(x,z,t)+.03;}s.p.needsUpdate=true;}
+  const fo=.65+.35*Math.sin(t*1.3);for(const m of foamMats)m.opacity=fo;
 }
 
 /* ---------------- distant fjord mountains ---------------- */
@@ -464,6 +565,7 @@ const reserved=[...LOGS.map(p=>({...p,r:3})),...COINS.map(p=>({...p,r:2.5})),...
 function isFree(x,z){
   if(Math.abs(x)<7&&z>15&&z<shoreZ+5)return false;
   if(x>PIER.x0-3&&x<PIER.x1+5&&z>PIER.z0-8&&z<PIER.z1)return false;
+  if(onPier(x,z,3))return false;
   if(pathDist(x,z)<2.4)return false;
   for(const r of reserved)if(Math.hypot(x-r.x,z-r.z)<r.r)return false;
   return true;
@@ -676,6 +778,104 @@ const stone={x:HILL.x,z:HILL.z};
 // bones at the wolf dens
 for(const d of DENS)for(let i=0;i<6;i++){const x=d.x+(rnd()-.5)*5,z=d.z+(rnd()-.5)*5,b=mesh(new T.CylinderGeometry(.04,.04,.5,5),'#efe8d6',x,groundH(x,z)+.05,z);b.rotation.set(Math.PI/2,rnd()*3,0);b.castShadow=false;stat.add(b);}
 
+/* ---------------- the other islands ---------------- */
+const CHESTS=[],SAFE=[{x:VILLAGE.x,z:VILLAGE.z,r:30}],REST=[{x:VILLAGE.x,z:VILLAGE.z,r:26}];
+const inSafe=(x,z,m=0)=>SAFE.some(s=>Math.hypot(x-s.x,z-s.z)<s.r-m);
+function tent(x,z,rot,col){const g=new T.Group();
+  g.add(mesh(new T.ConeGeometry(2,2.8,4,1,true),TM(texRep('cloth',2,1),col,{side:T.DoubleSide}),0,1.4,0).rotateY(.785));
+  g.add(mesh(new T.CylinderGeometry(.05,.05,3.2,5),WOOD,0,1.6,0),mesh(new T.BoxGeometry(.9,1.4,.05),'#2b2420',0,.7,1.0).rotateX(-.42));
+  put(g,x,z,rot);addSolid(x,z,1.7);}
+function stall(x,z,rot,a,b,k){const g=new T.Group();
+  g.add(mesh(new T.BoxGeometry(3.4,1,1.3),TM(texRep('planks',2,.6)),0,.5,0));
+  for(const [px,pz] of [[-1.6,-.6],[1.6,-.6],[-1.6,.6],[1.6,.6]])g.add(mesh(new T.CylinderGeometry(.08,.08,2.4,5),WOOD,px,1.2,pz));
+  const aw=new T.Mesh(new T.PlaneGeometry(3.8,1.9),new T.MeshLambertMaterial({map:stripeTex(a,b,8),side:T.DoubleSide}));aw.position.set(0,2.45,.1);aw.rotation.x=-Math.PI/2+.3;aw.castShadow=true;g.add(aw);
+  // wares on the counter: helmets, a blade and shields hanging in front
+  for(let i=0;i<3;i++){g.add(mesh(new T.SphereGeometry(.2,12,6,0,Math.PI*2,0,Math.PI/2),S(k.metal),-1.15+i*.55,1.0,-.2),mesh(new T.TorusGeometry(.2,.025,5,14),'#8a6f35',-1.15+i*.55,1.01,-.2).rotateX(Math.PI/2));}
+  const bl=mesh(new T.BoxGeometry(.08,.03,.9),k.metal,.75,1.03,.25);bl.rotation.y=1.2;g.add(bl);g.add(mesh(new T.BoxGeometry(.28,.05,.06),'#c9a33f',.4,1.04,.1).rotateY(1.2));
+  for(const s of[-1,1]){const sh=mesh(new T.CylinderGeometry(.32,.32,.05,16),s<0?a:b,s*.9,.55,.68);sh.rotation.x=Math.PI/2;g.add(sh);g.add(mesh(new T.SphereGeometry(.07,8,6),S('#c8c8c8'),s*.9,.55,.72));}
+  put(g,x,z,rot);addSolid(x,z,1.9);}
+function chestModel(x,z,rot){
+  const g=new T.Group(),wood=TM(texRep('planks',1,.5));
+  g.add(mesh(new T.BoxGeometry(1.1,.6,.7),wood,0,.3,0));
+  for(const s of[-1,1])g.add(mesh(new T.BoxGeometry(.07,.64,.74),'#c9a33f',s*.42,.31,0));
+  g.add(mesh(new T.BoxGeometry(.16,.2,.05),'#c9a33f',0,.5,.37));
+  const gold=new T.Mesh(new T.BoxGeometry(.95,.05,.55),new T.MeshBasicMaterial({color:'#ffd95a'}));gold.position.y=.58;g.add(gold);
+  const lid=new T.Group();lid.position.set(0,.6,-.35);g.add(lid);
+  const top=mesh(new T.CylinderGeometry(.35,.35,1.1,12,1,false,0,Math.PI),wood,0,0,.35);top.rotation.z=Math.PI/2;lid.add(top);
+  for(const s of[-1,1]){const band=mesh(new T.CylinderGeometry(.36,.36,.07,12,1,false,0,Math.PI),'#c9a33f',s*.42,0,.35);band.rotation.z=Math.PI/2;lid.add(band);}
+  g.position.set(x,groundH(x,z),z);g.rotation.y=rot;scene.add(g);addSolid(x,z,.75);return {g,lid};
+}
+function landSpot(I,ok){for(let k=0;k<800;k++){const a=rnd()*6.28,r=Math.sqrt(rnd())*I.r,x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r,h=groundH(x,z);if(ok(x,z,h))return {x,z,h};}return null;}
+const ISLE_LOOK={
+  bernstein:{stall:['#f0a030','#f6ecd2'],metal:'#c99a4c',flag:['#f0a030','#f6ecd2'],sub:'Bernstein und Riesenkrabben',
+    intro:'Solveig Bernsteinhand verkauft hier Waffen und Rüstungen. Am anderen Ende der Insel sitzt die Königskrabbe auf einer alten Truhe.'},
+  rabenfels:{stall:['#2a2d33','#a33a2a'],metal:'#6b7078',flag:['#2a2d33','#8a8d91'],sub:'Raben und Seeräuber',
+    intro:'Yrsa Rabenfeder handelt hier mit feinen Waffen. Hinter den Felsen lagern die Seeräuber von Hauptmann Krähenbart.'},
+  frost:{stall:['#2f6a9b','#f4f8fb'],metal:'#cfe3f0',flag:['#2f6a9b','#f4f8fb'],sub:'Schnee und Eiswölfe',
+    intro:'Hrolf Frostbart verkauft die beste Ausrüstung im Fjord. Frostzahn der Leitwolf bewacht mit seinem Rudel eine alte Truhe.'}};
+const amberMat=M('#f2a531',{emissive:'#7a3a00'}),iceMat=M('#bfe9ff',{emissive:'#2f6f98'});
+for(const I of ISLANDS){
+  const L=ISLE_LOOK[I.id],at=I.at,Y=I.yard;I.sub=L.sub;I.intro=L.intro;
+  // pier with mooring posts on the berth side
+  {const g=new T.Group(),len=16.5,w=2.3,cu=4.75;
+   g.add(mesh(new T.BoxGeometry(w,.16,len),TM(texRep('planks',len/2.2,1,Math.PI/2)),0,PIER.y-.08,cu));
+   for(let u=-3.1;u<13;u+=2.6)for(const s of[-1,1]){g.add(mesh(new T.CylinderGeometry(.13,.15,3.2,7),WOOD,s*(w/2-.1),PIER.y-1.3,u));const [px,pz]=at(u,-s*(w/2+.05));addSolid(px,pz,.15);}
+   for(const s of[-1,1])g.add(mesh(new T.BoxGeometry(.12,.12,len),WOOD,s*w/2,PIER.y+.06,cu));
+   for(const u of[4,11])g.add(mesh(new T.CylinderGeometry(.11,.13,.75,7),WOOD2,w/2-.18,PIER.y+.3,u));
+   g.position.set(I.sx,0,I.sz);g.rotation.y=Math.atan2(I.dx,I.dz);stat.add(g);}
+  // the trading yard
+  const [fx,fz]=at(-12,-1.5);campfire(fx,fz,.5);REST.push({x:fx,z:fz,r:9});SAFE.push({x:Y.x,z:Y.z,r:14});
+  const [sx,sz]=at(-15.5,3.6);stall(sx,sz,faceTo(sx,sz,fx,fz),L.stall[0],L.stall[1],L);
+  const [tx,tz]=at(-13.4,2.4);I.tp=[tx,tz];I.tf=faceTo(tx,tz,I.sx,I.sz);
+  const [hx,hz]=at(-17.5,-5);longhouse(hx,hz,7,4.6,2.3,faceTo(hx,hz,fx,fz),{seed:Math.round(I.seed*3)});
+  for(const s of[-1,1]){const [ax,az]=at(-4.2,s*2);torch(ax,az);}
+  {const [ax,az]=at(-9.5,-7.5);flag(ax,az,L.flag[0],L.flag[1],4.5);}
+  {const [ax,az]=at(-17,6.4);barrel(ax,az);const [bx,bz]=at(-15.6,6.9);crate(bx,bz,.8);const [cx,cz]=at(-12.6,6.6);sack(cx,cz);}
+  reserved.push({x:Y.x,z:Y.z,r:13});
+  // the treasure chest sits at the far end of the island, guarded
+  let C=null,bs=-1e9;
+  for(let k=0;k<700;k++){const a=rnd()*6.28,r=6+rnd()*I.r*.6,x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r,h=groundH(x,z);
+    if(h<1.5||h>9||slopeAt(x,z)>.4)continue;const sc=-((x-I.x)*I.dx+(z-I.z)*I.dz);if(sc>bs){bs=sc;C={x,z};}}
+  C=C||{x:I.x,z:I.z};I.chest=C;reserved.push({x:C.x,z:C.z,r:7});
+  const toC=Math.atan2(I.x-C.x,I.z-C.z),ch=chestModel(C.x,C.z,toC);
+  CHESTS.push({id:I.id,g:ch.g,lid:ch.lid,silver:I.silver,open:false});
+  const sp=I.spawns=[],bx=C.x+Math.sin(toC)*3.2,bz=C.z+Math.cos(toC)*3.2;
+  const around=(n,type,r0,r1)=>{for(let k=0,m=0;k<80&&m<n;k++){const a=rnd()*6.28,r=r0+rnd()*(r1-r0),x=C.x+Math.cos(a)*r,z=C.z+Math.sin(a)*r;
+    if(groundH(x,z)<1||slopeAt(x,z)>.6||!freeOfSolids(x,z,1))continue;sp.push({type,x,z});m++;}};
+  const away=(x,z,d)=>Math.hypot(x-Y.x,z-Y.z)>d&&!onPier(x,z,4);
+  if(I.biome==='sand'){
+    sp.push({type:'kingcrab',x:bx,z:bz});
+    for(let k=0;k<5;k++){const p=landSpot(I,(x,z,h)=>h>.6&&h<2.2&&away(x,z,20)&&freeOfSolids(x,z,1));if(p)sp.push({type:'crab',x:p.x,z:p.z});}
+    for(let k=0;k<18;k++){const p=landSpot(I,(x,z,h)=>h>.25&&h<1.3&&away(x,z,8));if(!p)continue;const m=mesh(new T.OctahedronGeometry(.16+rnd()*.12,0),amberMat,p.x,p.h+.08,p.z);m.rotation.set(rnd()*3,rnd()*3,0);m.castShadow=false;stat.add(m);}
+    for(let k=0;k<4;k++){const p=landSpot(I,(x,z,h)=>h>.6&&h<1.6&&away(x,z,14)&&freeOfSolids(x,z,2.2));if(p)fallenLog(p.x,p.z,rnd()*6);}
+  }else if(I.biome==='rock'){
+    for(const a of [toC+1.9,toC-1.9]){const x=C.x+Math.sin(a)*5.5,z=C.z+Math.cos(a)*5.5;if(groundH(x,z)>1&&freeOfSolids(x,z,1.8))tent(x,z,faceTo(x,z,C.x,C.z),'#5a5f66');}
+    campfire(C.x+Math.sin(toC)*6.5,C.z+Math.cos(toC)*6.5,.45);
+    around(3,'robber',4,8);sp.push({type:'captain',x:bx,z:bz});
+    // a carved raven pole by the yard, with a talkative raven on top
+    const [rx,rz]=at(-9,7.2),g=new T.Group();g.add(mesh(new T.CylinderGeometry(.16,.2,3.2,8),WOOD2,0,1.6,0));
+    for(let k=0;k<3;k++)g.add(mesh(new T.CylinderGeometry(.22,.22,.18,8),k%2?'#a33a2a':'#2a2d33',0,.8+k*.8,0));
+    const body=mesh(new T.SphereGeometry(.22,10,8),'#1b1b20',0,3.4,0);body.scale.set(.85,.8,1.35);g.add(body);
+    g.add(mesh(new T.SphereGeometry(.14,10,8),'#1b1b20',0,3.62,.24),mesh(new T.ConeGeometry(.05,.2,5),'#3a3a3a',0,3.6,.43).rotateX(Math.PI/2),mesh(new T.ConeGeometry(.12,.35,4),'#121216',0,3.36,-.36).rotateX(-Math.PI/2-.3));
+    for(const s of[-1,1]){const wg=mesh(new T.BoxGeometry(.04,.22,.42),'#121216',s*.18,3.42,-.02);wg.rotation.z=s*.25;g.add(wg);g.add(mesh(new T.SphereGeometry(.025,6,5),'#e8d24a',s*.06,3.66,.34));}
+    put(g,rx,rz,faceTo(rx,rz,Y.x,Y.z));addSolid(rx,rz,.35);I.totem=[rx,rz];
+  }else{
+    around(4,'icewolf',4,9);sp.push({type:'alpha',x:bx,z:bz});
+    for(let k=0;k<16;k++){const p=landSpot(I,(x,z,h)=>h>1.4&&h<11&&away(x,z,11)&&freeOfSolids(x,z,1.2));if(!p)continue;const g=new T.Group();
+      for(let j=0;j<3;j++){const hh=1.1+rnd()*1.5,c=mesh(new T.ConeGeometry(.22+rnd()*.18,hh,5),iceMat,(rnd()-.5)*.7,hh/2-.1,(rnd()-.5)*.7);c.rotation.set((rnd()-.5)*.6,rnd()*3,(rnd()-.5)*.6);g.add(c);}
+      put(g,p.x,p.z,rnd()*6);addSolid(p.x,p.z,.6);}
+    const [mx,mz]=at(-10,8.6),g=new T.Group(),snowM=S('#f6f9fb');
+    g.add(mesh(new T.SphereGeometry(.6,14,10),snowM,0,.5,0),mesh(new T.SphereGeometry(.42,14,10),snowM,0,1.3,0),mesh(new T.SphereGeometry(.3,12,8),snowM,0,1.92,0));
+    g.add(mesh(new T.ConeGeometry(.06,.35,8),'#e3763f',0,1.92,.45).rotateX(Math.PI/2),mesh(new T.CylinderGeometry(.24,.27,.3,12),'#7a5232',0,2.25,0),mesh(new T.CylinderGeometry(.33,.33,.04,14),'#7a5232',0,2.1,0));
+    for(const s of[-1,1]){g.add(mesh(new T.SphereGeometry(.04,6,5),'#222',s*.1,2.0,.27));const arm=mesh(new T.CylinderGeometry(.03,.02,.8,5),'#5a3d24',s*.62,1.45,0);arm.rotation.z=-s*1.0;g.add(arm);}
+    for(let k=0;k<3;k++)g.add(mesh(new T.SphereGeometry(.045,6,5),'#222',0,1.15+k*.18,.41));
+    put(g,mx,mz,faceTo(mx,mz,Y.x,Y.z));addSolid(mx,mz,.6);
+  }
+  // loose silver, and a spot for an islander to wander
+  for(let k=0;k<5;k++){const p=landSpot(I,(x,z,h)=>h>1.2&&h<9&&away(x,z,11)&&Math.hypot(x-C.x,z-C.z)>9&&freeOfSolids(x,z,1));if(p){COINS.push({x:p.x,z:p.z});reserved.push({x:p.x,z:p.z,r:2.5});}}
+  I.wc=landSpot(I,(x,z,h)=>h>1.2&&h<5&&Math.hypot(x-Y.x,z-Y.z)>5&&Math.hypot(x-Y.x,z-Y.z)<10&&freeOfSolids(x,z,1.5))||{x:Y.x,z:Y.z};
+}
+
 /* ---------------- longships ---------------- */
 function longship(sa,sb,shieldSet,hullTint){
   const g=new T.Group(),tmp=new T.Group();
@@ -700,7 +900,11 @@ function longship(sa,sb,shieldSet,hullTint){
   tmp.add(mesh(new T.CylinderGeometry(.1,.14,7,8),'#5b3b1f',0,3.2,0));
   tmp.add(mesh(new T.CylinderGeometry(.07,.07,5.2,6),'#5b3b1f',0,6.1,.15).rotateZ(Math.PI/2));
   for(const z of[-5,5]){const l=Math.hypot(5.4,z),rg=new T.CylinderGeometry(.018,.018,l,4);rg.rotateX(Math.PI/2);const rope=mesh(rg,'#2a1d10',0,3.9,z/2);rope.lookAt(0,6.6,0);tmp.add(rope);}
-  for(const s of[-1,1])for(let i=0;i<5;i++){const z=-3+i*1.5,o=mesh(new T.CylinderGeometry(.04,.04,3.4,5),'#8a6a42',s*2.4,-.1,z);o.rotation.set(0,0,s*1.2);tmp.add(o);tmp.add(mesh(new T.BoxGeometry(.05,.5,.2),'#8a6a42',s*3.85,-.75,z).rotateZ(s*1.2));}
+  // oars: out for rowing, or pulled in and laid along the benches while moored at a pier
+  const oT=new T.Group(),iT=new T.Group(),oarsOut=new T.Group(),oarsIn=new T.Group();
+  for(const s of[-1,1])for(let i=0;i<5;i++){const z=-3+i*1.5,o=mesh(new T.CylinderGeometry(.04,.04,3.4,5),'#8a6a42',s*2.4,-.1,z);o.rotation.set(0,0,s*1.2);oT.add(o);oT.add(mesh(new T.BoxGeometry(.05,.5,.2),'#8a6a42',s*3.85,-.75,z).rotateZ(s*1.2));}
+  for(const s of[-1,1])for(let i=0;i<2;i++){const x=s*(.55+i*.16),o=mesh(new T.CylinderGeometry(.04,.04,3.4,5),'#8a6a42',x,.02+i*.05,-.2+s*.4);o.rotation.x=Math.PI/2;iT.add(o);iT.add(mesh(new T.BoxGeometry(.05,.2,.5),'#8a6a42',x,.02+i*.05,1.5+s*.4).rotateZ(Math.PI/2));}
+  bake(oT,oarsOut);bake(iT,oarsIn);oarsIn.visible=false;g.add(oarsOut,oarsIn);g.userData.oars=[oarsOut,oarsIn];
   for(const s of[-1,1])for(let i=0;i<7;i++){const z=-3.6+i*1.2,xx=s*1.64*Math.sqrt(1-(z/5.6)**2);
     const sh=mesh(new T.CylinderGeometry(.35,.35,.06,14),shieldSet[(i+(s>0?1:0))%shieldSet.length],xx,.12,z);sh.rotation.z=Math.PI/2;tmp.add(sh);
     tmp.add(mesh(new T.SphereGeometry(.09,8,6),S('#bdbdbd'),xx+s*.04,.12,z));}
@@ -743,9 +947,10 @@ raiderShip.position.set(shoreX+9,0,CAMP.z+3);raiderShip.rotation.y=Math.PI*.55;
     if(bushes.length<240&&rnd()<.25){const s=.6+rnd()*.8;bushes.push({x,y:h-.05,z,ry:rnd()*6,s});}
   }
   const cv=(p,c)=>c.setHSL(0,0,.85+rnd()*.3);
-  instanced(pine.geometry(),swayMat(2.4,.035),pines,true,cv);
-  instanced(birch.geometry(),swayMat(3,.04),birches,true,cv);
-  instanced(bush.geometry(),swayMat(0,.06),bushes,true,cv);
+  const geoPine=pine.geometry(),geoBirch=birch.geometry(),geoBush=bush.geometry(),mPine=swayMat(2.4,.035),mBirch=swayMat(3,.04),mBush=swayMat(0,.06);
+  instanced(geoPine,mPine,pines,true,cv);
+  instanced(geoBirch,mBirch,birches,true,cv);
+  instanced(geoBush,mBush,bushes,true,cv);
   // forest props
   for(let i=0,n=0;i<600&&n<26;i++){const x=(rnd()-.5)*140,z=(rnd()-.5)*140,h=groundH(x,z);if(h<1.3||!isFree(x,z)||!freeOfSolids(x,z,1.8)||forestness(x,z)<.3)continue;
     if(n%3)stump(x,z,.8+rnd()*.5);else fallenLog(x,z,rnd()*6);n++;}
@@ -786,18 +991,44 @@ raiderShip.position.set(shoreX+9,0,CAMP.z+3);raiderShip.rotation.y=Math.PI*.55;
     if(rnd()<.3&&ms.length<90)ms.push({x,y:h-.02,z,ry:rnd()*6,s:.7+rnd()*.7});else if(fs.length<260)fs.push({x,y:h-.05,z,ry:rnd()*6,s:.8+rnd()*.7});}
   instanced(mush.geometry(),new T.MeshLambertMaterial({vertexColors:true}),ms,false);
   instanced(fern.geometry(),swayMat(0,.18),fs,false);
+  // the other islands get their own instanced meshes, so a whole island is culled when out of view
+  const snowPine=new Parts().add(new T.CylinderGeometry(.18,.32,2.4,7),'#5a3d24',0,1.2,0);
+  [[1.85,2.6,2.6,'#2f5a2c'],[1.5,2.3,3.7,'#36662f'],[1.1,2,4.7,'#3d7034'],[.65,1.5,5.6,'#457a39']].forEach(([r,h,y,c])=>snowPine.add(new T.ConeGeometry(r,h,9),c,0,y,0).add(new T.ConeGeometry(r*.78,h*.5,9),'#f4f8fb',0,y+h*.3,0));
+  const geoSnow=snowPine.geometry(),mTuft=swayMat(0,.35);
+  const VEG={sand:{pine:[.03,8],birch:[.1,24],bush:[.4,70],tuft:700,rock:28},rock:{pine:[.25,45],birch:[.04,8],bush:[.25,45],tuft:500,rock:70},snow:{pine:[.42,85],birch:[0,0],bush:[0,0],tuft:0,rock:40}};
+  for(const I of ISLANDS){const k=VEG[I.biome],pl=[],bl=[],ul=[],rl=[[],[],[]],tl=[],snow=I.biome==='snow';
+    for(let tries=0;tries<3500;tries++){const a=rnd()*6.28,r=Math.sqrt(rnd())*(I.r+4),x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r,h=groundH(x,z);
+      if(h<1.25||h>15||!isFree(x,z))continue;
+      if(pl.length<k.pine[1]&&rnd()<k.pine[0]){const s=.8+rnd()*.7;if(!freeOfSolids(x,z,.5*s))continue;pl.push({x,y:h-.1,z,ry:rnd()*6,s,sy:s*(.9+rnd()*.35)});addSolid(x,z,.42*s);continue;}
+      if(bl.length<k.birch[1]&&rnd()<k.birch[0]){const s=.8+rnd()*.5;if(!freeOfSolids(x,z,.4))continue;bl.push({x,y:h-.1,z,ry:rnd()*6,s});addSolid(x,z,.3*s);continue;}
+      if(ul.length<k.bush[1]&&rnd()<k.bush[0]){const s=.6+rnd()*.8;if(!freeOfSolids(x,z,.3))continue;ul.push({x,y:h-.05,z,ry:rnd()*6,s});}}
+    for(let tries=0;tries<4000&&rl[0].length+rl[1].length+rl[2].length<k.rock;tries++){const a=rnd()*6.28,r=I.r*.35+Math.sqrt(rnd())*I.r*.8,x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r,h=groundH(x,z);
+      const coast=h>-.8&&h<.9,inland=h>1&&h<16&&rnd()<.3;if(!coast&&!inland)continue;if(!isFree(x,z)||!freeOfSolids(x,z,1.5))continue;
+      const s=coast?.6+rnd()*1.4:.5+rnd()*1.1;rl[tries%3].push({x,y:h+s*.15,z,rx:rnd()*3,ry:rnd()*3,rz:rnd()*3,s,sx:s*1.25,sy:s*.75,sz:s});addSolid(x,z,s*1.05);}
+    const nt=Math.round(k.tuft*(LITE?.6:1));
+    for(let tries=0;tries<nt*8&&tl.length<nt;tries++){const a=rnd()*6.28,r=Math.sqrt(rnd())*I.r,x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r,h=groundH(x,z);
+      if(h<1.15||h>11||pathDist(x,z)<1.6||Math.hypot(x-I.yard.x,z-I.yard.z)<9||!freeOfSolids(x,z,.15))continue;tl.push({x,y:h-.03,z,ry:rnd()*6,s:.6+rnd()*.5});}
+    if(pl.length)instanced(snow?geoSnow:geoPine,mPine,pl,true,cv);
+    if(bl.length)instanced(geoBirch,mBirch,bl,true,cv);
+    if(ul.length)instanced(geoBush,mBush,ul,true,(p,c)=>I.biome==='sand'?c.setHSL(.16,.35,.72+rnd()*.2):c.setHSL(0,0,.75+rnd()*.25));
+    rockGeos.forEach((g,i)=>{if(rl[i].length)instanced(g,M('#8f8b82'),rl[i],true,(p,c)=>snow?c.setHSL(.58,.1,.62+rnd()*.2):I.biome==='rock'?c.setHSL(.08,.03,.32+rnd()*.15):c.setHSL(.1,.06,.5+rnd()*.2));});
+    if(tl.length)instanced(gg,mTuft,tl,false,(p,c)=>I.biome==='sand'?c.setHSL(.13+rnd()*.04,.4+rnd()*.2,.6+rnd()*.2):c.setHSL(.22+rnd()*.05,.25+rnd()*.2,.45+rnd()*.2));
+  }
 }
 
 /* ---------------- characters ---------------- */
-function weapon(kind,mat){
-  const g=new T.Group();g.position.set(0,-.64,.02);const q=new Parts();
-  if(kind==='sword'||kind==='iron'){const bl=kind==='iron'?'#dfe5ea':'#b88a52';
-    q.add(new T.CylinderGeometry(.032,.032,.2,8),'#4a2c15',0,0,.03,Math.PI/2).add(new T.SphereGeometry(.05,8,6),'#c9a33f',0,0,-.09)
-     .add(new T.BoxGeometry(.3,.05,.06),'#c9a33f',0,0,.15).add(new T.BoxGeometry(.08,.024,.72),bl,0,0,.53)
-     .add(new T.BoxGeometry(.02,.03,.6),kind==='iron'?'#9aa3aa':'#9a7044',0,0,.5).add(new T.ConeGeometry(.057,.14,4),bl,0,0,.96,Math.PI/2,0,0,1,1,.35);
-  }else if(kind==='axe'){
-    q.add(new T.CylinderGeometry(.032,.038,1.05,7),'#5b3b1f',0,0,.34,Math.PI/2).add(new T.BoxGeometry(.05,.22,.16),'#7f878d',0,.08,.78)
-     .add(new T.CylinderGeometry(.2,.2,.05,12,1,false,0,Math.PI),'#a9b0b6',0,.2,.78,0,0,Math.PI/2).add(new T.ConeGeometry(.04,.16,4),'#7f878d',0,-.1,.78,Math.PI);
+function weapon(kind,mat,c){
+  c=c||{};const g=new T.Group();g.position.set(0,-.64,.02);const q=new Parts();
+  if(kind==='sword'||kind==='iron'){const bl=c.blade||(kind==='iron'?'#dfe5ea':'#b88a52'),fu=c.fuller||(kind==='iron'?'#9aa3aa':'#9a7044'),gd=c.guard||'#c9a33f',L=c.len||1;
+    q.add(new T.CylinderGeometry(.032,.032,.2,8),c.grip||'#4a2c15',0,0,.03,Math.PI/2).add(new T.SphereGeometry(.05,8,6),gd,0,0,-.09)
+     .add(new T.BoxGeometry(.3,.05,.06),gd,0,0,.15).add(new T.BoxGeometry(.08,.024,.72*L),bl,0,0,.17+.36*L)
+     .add(new T.BoxGeometry(.02,.03,.6*L),fu,0,0,.2+.3*L).add(new T.ConeGeometry(.057,.14,4),bl,0,0,.24+.72*L,Math.PI/2,0,0,1,1,.35);
+  }else if(kind==='axe'){const sk=c.socket||'#7f878d';
+    q.add(new T.CylinderGeometry(.032,.038,1.05,7),c.haft||'#5b3b1f',0,0,.34,Math.PI/2).add(new T.BoxGeometry(.05,.22,.16),sk,0,.08,.78)
+     .add(new T.CylinderGeometry(.2,.2,.05,12,1,false,0,Math.PI),c.head||'#a9b0b6',0,.2,.78,0,0,Math.PI/2).add(new T.ConeGeometry(.04,.16,4),sk,0,-.1,.78,Math.PI);
+  }else if(kind==='spear'){
+    q.add(new T.CylinderGeometry(.03,.034,1.9,7),c.haft||'#7a5a36',0,0,.5,Math.PI/2).add(new T.ConeGeometry(.075,.36,6),c.head||'#c9ced2',0,0,1.62,Math.PI/2)
+     .add(new T.TorusGeometry(.042,.016,5,10),'#c9a33f',0,0,1.43);
   }else if(kind==='hammer'){
     q.add(new T.CylinderGeometry(.032,.036,.7,7),'#5b3b1f',0,0,.24,Math.PI/2).add(new T.BoxGeometry(.18,.18,.3),'#55595e',0,0,.6);
   }else if(kind==='basket'){
@@ -814,7 +1045,7 @@ function viking(o){
     p.add(new Parts().add(new T.CylinderGeometry(.1,.085,.6,10),o.pants,0,-.3,0)
       .add(new T.CylinderGeometry(.094,.094,.045,10),o.wrap,0,-.32,0,0,0,.25).add(new T.CylinderGeometry(.09,.09,.045,10),o.wrap,0,-.45,0,0,0,-.25)
       .add(new T.CylinderGeometry(.11,.12,.2,10),o.boots,0,-.72,.01).add(new T.SphereGeometry(.11,10,8),o.boots,0,-.8,.08,0,0,0,1,.55,1.45)
-      .add(new T.CylinderGeometry(.13,.13,.07,10),o.fur,0,-.6,0).mesh(mat));
+      .add(new T.CylinderGeometry(.13,.13,.07,10),o.cuff||o.fur,0,-.6,0).mesh(mat));
     body.add(p);return p;});
   const q=new Parts();
   q.add(new T.CylinderGeometry(.27*G,.32*G,.6,16),o.tunic,0,1.3,0).add(new T.SphereGeometry(.3*G,16,10),o.tunic,0,1.56,0,0,0,0,1,.42,.85)
@@ -824,6 +1055,11 @@ function viking(o){
    .add(new T.SphereGeometry(.09,8,6),'#6b4423',.3*G,.92,.12*G,0,0,0,1,1.15,.6).add(new T.CylinderGeometry(.09,.1,.12,10),o.skin,0,1.69,0);
   if(o.apron)q.add(new T.BoxGeometry(.46*G,.78,.04),o.apron,0,1.08,.32*G,-.06);
   if(o.cape)q.add(new T.CylinderGeometry(.34*G,.52*G,1.1,14,1,true,Math.PI*.6,Math.PI*.8),o.cape,0,1.12,0);
+  if(o.armor){const A=o.armor,AT=o.armorT||o.trim;
+    q.add(new T.CylinderGeometry(.29*G,.34*G,.58,16),A,0,1.31,0).add(new T.SphereGeometry(.315*G,16,8,0,Math.PI*2,0,Math.PI/2),A,0,1.58,0,0,0,0,1,.5,.9)
+     .add(new T.TorusGeometry(.336*G,.022,5,20),AT,0,1.04,0,Math.PI/2).add(new T.TorusGeometry(.3*G,.02,5,20),AT,0,1.58,0,Math.PI/2).add(new T.BoxGeometry(.05,.42,.04),AT,0,1.31,.325*G);
+    for(const s of[-1,1])q.add(new T.SphereGeometry(.15,10,8),A,s*(.33*G+.06),1.6,0,0,0,0,1,.6,1.05);}
+  if(o.amulet){const z=(o.armor?.33:.3)*G+.03;q.add(new T.SphereGeometry(.025,6,5),'#c9a33f',0,1.5,z-.01).add(new T.OctahedronGeometry(.075,0),o.amulet,0,1.41,z,0,0,0,1,1.3,.6);}
   if(o.cape||o.collar)q.add(new T.TorusGeometry(.26*G,.09,8,20),o.fur,0,1.66,0,Math.PI/2,0,0,1,.85,1);
   if(o.shield){const z=-.36*G-.06;q.add(new T.CylinderGeometry(.4,.4,.05,20),o.shield[0],0,1.28,z,Math.PI/2).add(new T.CylinderGeometry(.401,.401,.055,20,1,false,0,Math.PI),o.shield[1],0,1.28,z,Math.PI/2)
     .add(new T.TorusGeometry(.4,.03,5,20),'#6b4a2a',0,1.28,z).add(new T.SphereGeometry(.09,8,6),'#b9b9b9',0,1.28,z-.04);}
@@ -845,13 +1081,13 @@ function viking(o){
     .add(new T.TorusGeometry(.295,.024,5,16,Math.PI),'#8a6f35',0,.04,0,0,Math.PI/2);
     if(o.helmet!=='wing')h.add(new T.BoxGeometry(.045,.17,.03),hc,0,-.03,.292);
     if(o.helmet==='horn')for(const s of[-1,1])h.add(new T.CylinderGeometry(.045,.078,.26,10),'#efe6cf',.31*s,.16,0,0,0,-s*1.0).add(new T.ConeGeometry(.045,.22,10),'#e6dcc2',.45*s,.32,0,0,0,-s*.4);
-    if(o.helmet==='wing')for(const s of[-1,1])for(let i=0;i<3;i++)h.add(new T.BoxGeometry(.03,.26-i*.04,.1),'#f4f1e6',.29*s,.14+i*.05,-.04-i*.07,0,0,-s*(.4+i*.16));}
+    if(o.helmet==='wing')for(const s of[-1,1])for(let i=0;i<3;i++)h.add(new T.BoxGeometry(.03,.26-i*.04,.1),o.wingC||'#f4f1e6',.29*s,.14+i*.05,-.04-i*.07,0,0,-s*(.4+i*.16));}
   head.add(h.mesh(mat));
   const arms=[-1,1].map(s=>{const p=new T.Group();p.position.set((.33*G+.08)*s,1.6,0);
     p.add(new Parts().add(new T.SphereGeometry(.1,10,8),o.tunic).add(new T.CylinderGeometry(.09,.075,.42,10),o.tunic,0,-.2,0)
       .add(new T.CylinderGeometry(.079,.079,.16,10),'#5a3b20',0,-.47,0).add(new T.SphereGeometry(.085,10,8),o.skin,0,-.63,0,0,0,0,1,1.1,1).mesh(mat));
     body.add(p);return p;});
-  let wpn=null;if(o.weapon){wpn=weapon(o.weapon,mat);arms[0].add(wpn);}
+  let wpn=null;if(o.weapon){wpn=weapon(o.weapon,mat,o.wc);arms[0].add(wpn);}
   g.scale.setScalar(o.scale);
   return {g,body,legL:legs[1],legR:legs[0],armL:arms[1],armR:arms[0],head,wpn,mat};
 }
@@ -861,8 +1097,8 @@ function animHuman(h,amt,ph,busyR){
   h.body.position.y=Math.abs(Math.cos(ph))*.06*amt;
 }
 const eyeMat=new T.MeshBasicMaterial({vertexColors:true});
-function wolfModel(){
-  const mat=new T.MeshLambertMaterial({vertexColors:true}),c='#716c67',d='#4a4643',l='#b8b1a6';
+function wolfModel(c='#716c67',d='#4a4643',l='#b8b1a6',eye='#ffd34a'){
+  const mat=new T.MeshLambertMaterial({vertexColors:true});
   const g=new T.Group(),body=new T.Group();g.add(body);
   body.add(new Parts().add(new T.CapsuleGeometry(.27,.62,4,12),c,0,.72,0,Math.PI/2).add(new T.CapsuleGeometry(.2,.5,4,10),l,0,.62,.03,Math.PI/2)
     .add(new T.SphereGeometry(.31,12,10),c,0,.8,.42,0,0,0,1,1.05,.9).add(new T.SphereGeometry(.26,10,8),l,0,.72,.52,0,0,0,.9,.9,.7)
@@ -872,7 +1108,7 @@ function wolfModel(){
     .add(new T.SphereGeometry(.05,8,6),'#151515',0,-.02,.42).add(new T.BoxGeometry(.13,.04,.2),l,0,-.13,.24);
   for(const s of[-1,1])h.add(new T.ConeGeometry(.07,.2,6),d,.1*s,.19,-.03,0,0,-s*.25).add(new T.ConeGeometry(.04,.12,5),'#c9a99a',.1*s,.18,-.01,0,0,-s*.25).add(new T.SphereGeometry(.09,8,6),l,.14*s,-.06,.06,0,0,0,.6,.7,.8);
   head.add(h.mesh(mat));
-  const eyes=new Parts();for(const s of[-1,1])eyes.add(new T.SphereGeometry(.03,6,5),'#ffd34a',.085*s,.06,.17);head.add(eyes.mesh(eyeMat,false));
+  const eyes=new Parts();for(const s of[-1,1])eyes.add(new T.SphereGeometry(.03,6,5),eye,.085*s,.06,.17);head.add(eyes.mesh(eyeMat,false));
   const tail=new T.Group();tail.position.set(0,.9,-.6);tail.rotation.x=-2.2;body.add(tail);
   tail.add(new Parts().add(new T.SphereGeometry(.12,10,8),c,0,.3,0,0,0,0,1,2.8,1).add(new T.ConeGeometry(.08,.2,8),l,0,.66,0).mesh(mat));
   const legs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([sx,sz])=>{const p=new T.Group();p.position.set(.16*sx,.58,.36*sz);
@@ -882,6 +1118,20 @@ function wolfModel(){
 function animWolf(w,amt,ph){
   const s=Math.sin(ph)*.8*amt;w.legs[0].rotation.x=s;w.legs[3].rotation.x=s;w.legs[1].rotation.x=-s;w.legs[2].rotation.x=-s;
   w.body.position.y=Math.abs(Math.cos(ph))*.05*amt;w.tail.rotation.z=Math.sin(ph*.5)*.3;
+}
+function crabModel(c='#d0552f',d='#8f3418',l='#f2a679'){
+  const mat=new T.MeshLambertMaterial({vertexColors:true}),g=new T.Group(),body=new T.Group();g.add(body);
+  body.add(new Parts().add(new T.SphereGeometry(.55,16,10),c,0,.55,0,0,0,0,1,.42,.78).add(new T.SphereGeometry(.5,14,8),l,0,.49,0,0,0,0,.95,.3,.72)
+    .add(new T.CylinderGeometry(.025,.03,.24,5),d,.13,.8,.3,-.3).add(new T.CylinderGeometry(.025,.03,.24,5),d,-.13,.8,.3,-.3)
+    .add(new T.SphereGeometry(.055,8,6),'#151515',.14,.92,.34).add(new T.SphereGeometry(.055,8,6),'#151515',-.14,.92,.34).mesh(mat));
+  const head=new T.Group();head.position.set(0,.55,.38);body.add(head);const h=new Parts();
+  for(const s of[-1,1])h.add(new T.CylinderGeometry(.06,.07,.4,7),c,s*.36,0,.1,Math.PI/2-.3,0,s*.5).add(new T.SphereGeometry(.17,10,8),c,s*.48,.02,.36,0,0,0,1,.7,1.3)
+    .add(new T.ConeGeometry(.07,.3,6),d,s*.42,.07,.6,Math.PI/2).add(new T.ConeGeometry(.06,.26,6),d,s*.54,-.04,.57,Math.PI/2-.2);
+  head.add(h.mesh(mat));
+  const legs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([sx,sz])=>{const p=new T.Group();p.position.set(.4*sx,.5,.14*sz);const q=new Parts();
+    for(const k of[0,1])q.add(new T.CylinderGeometry(.035,.025,.62,5),d,sx*.2,-.2,(k-.5)*.22,0,0,sx*1.0);p.add(q.mesh(mat));body.add(p);return p;});
+  const tail=new T.Group();body.add(tail);
+  return {g,body,head,legs,tail,mat,headZ:.38};
 }
 function sheepModel(){
   const mat=new T.MeshLambertMaterial({vertexColors:true}),g=new T.Group(),body=new T.Group();g.add(body);
@@ -901,7 +1151,7 @@ class Particles{
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(this.pos,3));geo.setAttribute('pcol',new T.BufferAttribute(this.col,3));
     geo.setAttribute('size',new T.BufferAttribute(this.size,1));geo.setAttribute('alpha',new T.BufferAttribute(this.alpha,1));this.geo=geo;
     const m=new T.ShaderMaterial({uniforms:{map:{value:sprTex},scale:{value:500}},transparent:true,depthWrite:false,blending:additive?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:'attribute float size;attribute float alpha;attribute vec3 pcol;uniform float scale;varying float vA;varying vec3 vC;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=size*scale/max(0.1,-mv.z);gl_Position=projectionMatrix*mv;vA=alpha;vC=pcol;}',
+      vertexShader:'attribute float size;attribute float alpha;attribute vec3 pcol;uniform float scale;varying float vA;varying vec3 vC;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=min(size*scale/max(0.1,-mv.z),260.0);gl_Position=projectionMatrix*mv;vA=alpha*smoothstep(1.0,4.0,-mv.z);vC=pcol;}',
       fragmentShader:'uniform sampler2D map;varying float vA;varying vec3 vC;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb,t.a*vA);if(gl_FragColor.a<0.004)discard;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
     pointMats.push(m);this.pts=new T.Points(geo,m);this.pts.frustumCulled=false;this.pts.renderOrder=5;scene.add(this.pts);
   }
@@ -915,7 +1165,7 @@ class Particles{
 const glow=new Particles(900,true),smoke=new Particles(650,false);
 resize();
 const PC=s=>new T.Color(s);
-const COL={ember:PC('#ff9a30'),spark:PC('#fff0a0'),smoke:PC('#6f6c69'),chim:PC('#a39e98'),steam:PC('#eef3f2'),dust:PC('#b9a37c'),foam:PC('#ffffff'),idea:PC('#ffe27a'),mote:PC('#fff6c8'),coin:PC('#ffd95a'),heal:PC('#9cf09c')};
+const COL={ember:PC('#ff9a30'),spark:PC('#fff0a0'),smoke:PC('#6f6c69'),chim:PC('#a39e98'),steam:PC('#eef3f2'),dust:PC('#b9a37c'),foam:PC('#ffffff'),idea:PC('#ffe27a'),mote:PC('#fff6c8'),coin:PC('#ffd95a'),heal:PC('#9cf09c'),frost:PC('#a9e4ff')};
 const R=()=>rnd()-.5;
 function fxSparks(x,y,z,n=12,c=COL.spark){for(let i=0;i<n;i++)glow.emit(x,y,z,R()*6,1+rnd()*4,R()*6,.35+rnd()*.3,.18,.05,1,c,9,1);}
 function fxDust(x,y,z,n=8){for(let i=0;i<n;i++)smoke.emit(x+R()*.6,y+.1,z+R()*.6,R()*1.5,.3+rnd()*.6,R()*1.5,.8+rnd()*.5,.5,1.6,.45,COL.dust,0,2);}
@@ -931,6 +1181,12 @@ const gulls=[],flutters=[];
     const wings=[-1,1].map(s=>{const p=new T.Group();p.add(new Parts().add(new T.BoxGeometry(.7,.03,.32),'#e6e6e4',s*.35,0,0).add(new T.BoxGeometry(.45,.031,.25),'#3a3a3a',s*.92,0,-.02).mesh(gm,false));g.add(p);return p;});
     const a=rnd()*6.28,R0=55+rnd()*30;g.userData={cx:Math.cos(a)*R0,cz:Math.sin(a)*R0,r:10+rnd()*18,h:14+rnd()*14,sp:(.25+rnd()*.25)*(rnd()<.5?-1:1),a:rnd()*6.28,ph:rnd()*6,wings};
     g.scale.setScalar(1.4);scene.add(g);gulls.push(g);}
+  {const I=ISLANDS.find(I=>I.biome==='rock'),pk=I.pk[0];
+   for(let i=0;i<4;i++){const g=new T.Group();
+    g.add(new Parts().add(new T.SphereGeometry(.18,10,8),'#1f1f24',0,0,0,0,0,0,1,.8,2.2).add(new T.SphereGeometry(.12,8,6),'#1f1f24',0,.08,.4).add(new T.ConeGeometry(.04,.16,5),'#3a3a3a',0,.06,.56,Math.PI/2).add(new T.ConeGeometry(.12,.3,5),'#151518',0,0,-.46,-Math.PI/2).mesh(gm,false));
+    const wings=[-1,1].map(s=>{const p=new T.Group();p.add(new Parts().add(new T.BoxGeometry(.7,.03,.32),'#1c1c22',s*.35,0,0).add(new T.BoxGeometry(.45,.031,.25),'#121216',s*.92,0,-.02).mesh(gm,false));g.add(p);return p;});
+    g.userData={cx:pk[0],cz:pk[1],r:6+rnd()*8,h:24+rnd()*8,sp:(.3+rnd()*.25)*(rnd()<.5?-1:1),a:rnd()*6.28,ph:rnd()*6,wings};
+    g.scale.setScalar(1.3);scene.add(g);gulls.push(g);}}
   const cols=['#f3d34a','#ffffff','#e3763f','#8fb4ff'];
   for(let i=0;i<16;i++){const g=new T.Group(),m=new T.MeshLambertMaterial({color:cols[i%4],side:T.DoubleSide});
     const wings=[-1,1].map(s=>{const p=new T.Group();const w=new T.Mesh(new T.CircleGeometry(.09,6),m);w.position.x=s*.08;w.rotation.x=-Math.PI/2;w.scale.set(1,1.3,1);p.add(w);g.add(p);return p;});
@@ -966,13 +1222,66 @@ function updateWorldFX(dt,t,focus){
 bake(stat,scene);
 window.__gfxMs=Math.round(performance.now()-gfxT0);
 
+/* ---------------- items ---------------- */
+// stats: atk = damage, def = armour, hp = extra life, spd = % faster, crit = % crit chance, regen = life per second
+const ITEMS={
+  holzschwert:{slot:'weapon',name:'Übungsschwert',price:2,atk:0,w:['sword'],c:'#b88a52',d:'Aus Eichenholz. Gut zum Üben, schlecht gegen Wölfe.'},
+  eisenschwert:{slot:'weapon',name:'Eisenschwert',price:30,atk:7,w:['iron'],c:'#dfe5ea',d:'Von Asta geschmiedet. Klein, leicht und scharf.'},
+  bartaxt:{slot:'weapon',name:'Bartaxt',price:40,atk:11,w:['axe'],c:'#a9b0b6',d:'Eine echte Wikingeraxt. Torvald benutzt so eine als Zahnstocher.'},
+  walbeinspeer:{slot:'weapon',name:'Walbeinspeer',price:75,atk:15,crit:3,w:['spear',{head:'#f2ecd8',haft:'#7a5a36'}],c:'#f2ecd8',d:'Lang genug, um Krabben auf Abstand zu halten.'},
+  rabenklinge:{slot:'weapon',name:'Rabenklinge',price:140,atk:20,crit:5,w:['sword',{blade:'#5d636c',fuller:'#2a2d33',guard:'#1c1c22',grip:'#2a1a10',len:1.1}],c:'#8a909a',d:'Dunkler Stahl, so scharf wie Yrsas Zunge.'},
+  frostklinge:{slot:'weapon',name:'Frostklinge',price:220,atk:28,crit:8,w:['sword',{blade:'#bfe9ff',fuller:'#6cc4f2',guard:'#e9f4ff',grip:'#2f4a6b',len:1.2}],c:'#9fdcff',glow:true,d:'Im Nordlicht geschmiedet. Die Klinge glitzert vor Kälte.'},
+  fluegelhelm:{slot:'helm',name:'Flügelhelm',price:6,def:2,look:{helmet:'wing',helmetC:'#b8bec2'},c:'#c8ced2',d:'Eiras Lieblingshelm. Die Flügel sind nur zur Zierde.'},
+  lederkappe:{slot:'helm',name:'Lederkappe',price:14,def:4,look:{helmet:'plain',helmetC:'#7a5232'},c:'#a87444',d:'Weich, warm und riecht ein bisschen nach Ziege.'},
+  bronzehelm:{slot:'helm',name:'Bronzehelm',price:45,def:7,look:{helmet:'horn',helmetC:'#b98a3c'},c:'#d9a54c',d:'Mit Hörnern. Sieht gefährlich aus, ist aber vor allem schwer.'},
+  rabenhelm:{slot:'helm',name:'Rabenhelm',price:85,def:10,crit:3,look:{helmet:'wing',helmetC:'#3a3d44',wingC:'#1c1c22'},c:'#6b7078',d:'Schwarze Flügel, scharfer Blick.'},
+  nordhelm:{slot:'helm',name:'Helm des Nordens',price:150,def:15,hp:20,look:{helmet:'horn',helmetC:'#cfe3f0'},c:'#cfe3f0',d:'Hält Hiebe und Schneestürme ab.'},
+  lederwams:{slot:'chest',name:'Lederwams',price:20,def:6,hp:10,look:{armor:'#7a5232',armorT:'#c9a36a'},c:'#a87444',d:'Gutes Leder mit doppelten Nähten.'},
+  krabbenpanzer:{slot:'chest',name:'Krabbenpanzer',price:60,def:11,hp:15,look:{armor:'#d0552f',armorT:'#f2a679'},c:'#e8683c',d:'Aus dem Panzer einer Riesenkrabbe. Riecht nur noch ein bisschen nach Meer.'},
+  kettenhemd:{slot:'chest',name:'Kettenhemd',price:120,def:16,hp:20,look:{armor:'#8a9096',armorT:'#4d5258'},c:'#b4bac0',d:'Tausende kleine Ringe. Klirrt beim Gehen.'},
+  nordlichtpanzer:{slot:'chest',name:'Nordlichtpanzer',price:190,def:24,hp:40,look:{armor:'#d9e6ee',armorT:'#4fc9a8'},c:'#bfe9ff',d:'Schimmert grün und blau wie der Himmel über Frostholm.'},
+  lederstiefel:{slot:'boots',name:'Lederstiefel',price:12,def:2,spd:6,look:{boots:'#6b4a2e',cuff:'#c9a36a'},c:'#a87444',d:'Bequem auf Wegen und Planken.'},
+  sandlaeufer:{slot:'boots',name:'Sandläufer',price:40,def:3,spd:12,look:{boots:'#c9a46a',cuff:'#f0d9a8'},c:'#e0bd80',d:'Leichte Stiefel für weiche Strände.'},
+  seestiefel:{slot:'boots',name:'Seefahrerstiefel',price:65,def:6,spd:10,look:{boots:'#2a2d33',cuff:'#5a5f66'},c:'#6b7078',d:'Rutschfest auf nassen Decks.'},
+  baerenstiefel:{slot:'boots',name:'Bärenfellstiefel',price:110,def:9,spd:14,look:{boots:'#5a3b20',cuff:'#efe6d8'},c:'#efe6d8',d:'Warm und schnell, sogar im Tiefschnee.'},
+  kupferring:{slot:'ring',name:'Kupferring',price:12,crit:4,c:'#d08a4a',d:'Bringt Glück. Sagt jedenfalls Ulf.'},
+  bernsteinring:{slot:'ring',name:'Bernsteinring',price:45,crit:5,atk:2,c:'#f0a030',d:'Ein Tropfen Sonnenlicht, in Harz gefangen.'},
+  rabenring:{slot:'ring',name:'Rabenring',price:70,atk:5,c:'#8a909a',d:'Ein Rabenkopf aus Eisen. Er scheint dich anzusehen.'},
+  nordlichtring:{slot:'ring',name:'Nordlichtring',price:130,crit:8,atk:5,c:'#7cf0c8',d:'Leuchtet leise im Dunkeln.'},
+  knochenamulett:{slot:'amulet',name:'Knochenamulett',price:15,hp:15,look:{amulet:'#efe6cf'},c:'#efe6cf',d:'Ein geschnitzter Walzahn an einer Lederschnur.'},
+  bernsteinamulett:{slot:'amulet',name:'Bernsteinamulett',price:60,hp:30,regen:1,look:{amulet:'#f0a030'},c:'#f0a030',d:'Warm auf der Haut. Wunden heilen schneller.'},
+  rabenauge:{slot:'amulet',name:'Rabenauge',price:90,crit:8,hp:10,look:{amulet:'#2a2d33'},c:'#8a909a',d:'Ein schwarzer Stein, der Schwachstellen findet.'},
+  frostherz:{slot:'amulet',name:'Frostherz',price:170,hp:60,regen:2,look:{amulet:'#9fdcff'},c:'#9fdcff',d:'Ein Kristall, der nie schmilzt. Er stärkt Herz und Körper.'}};
+const sellPrice=id=>Math.max(1,Math.floor(ITEMS[id].price/2));
+
 /* ---------------- player ---------------- */
-const P={m:viking({skin:'#f6d2ad',hair:'#e0702a',tunic:'#3f7d4a',trim:'#e8c45a',pants:'#6b4a2e',cape:'#b3412e',fur:'#efe3c8',braids:true,cheeks:true,ribbon:'#2f6a9b',helmet:'wing',helmetC:'#b8bec2',scale:.8,weapon:'sword'}),
-  hp:100,maxHp:100,lvl:1,xp:0,coins:0,cakes:1,sword:'wood',rune:false,atkCd:0,swing:0,ideaCd:0,ph:0,face:Math.PI,lastHurt:-99,alive:true};
+const EIRA={skin:'#f6d2ad',hair:'#e0702a',tunic:'#3f7d4a',trim:'#e8c45a',pants:'#6b4a2e',cape:'#b3412e',fur:'#efe3c8',braids:true,cheeks:true,ribbon:'#2f6a9b',scale:.8};
+const P={m:viking(Object.assign({helmet:'wing',helmetC:'#b8bec2',weapon:'sword'},EIRA)),
+  hp:100,maxHp:100,lvl:1,xp:0,coins:0,cakes:1,rune:false,atkCd:0,swing:0,ideaCd:0,ph:0,face:Math.PI,lastHurt:-99,alive:true,bag:[]};
 P.pos=P.m.g.position; scene.add(P.m.g);
-const playerDmg=()=>8+3*(P.lvl-1)+(P.sword==='iron'?7:0);
+const defaultGear=()=>({weapon:'holzschwert',helm:'fluegelhelm',chest:null,boots:null,ring1:null,ring2:null,amulet:null});
+P.gear=defaultGear();
+function gearStat(k){let s=0;for(const sl in P.gear){const it=ITEMS[P.gear[sl]];if(it&&it[k])s+=it[k];}return s;}
+const playerDmg=()=>8+3*(P.lvl-1)+gearStat('atk');
+const maxHP=()=>P.maxHp+gearStat('hp');
 const xpNeed=()=>50*P.lvl;
-function setSword(kind){P.sword=kind;P.m.armR.remove(P.m.wpn);P.m.wpn=weapon(kind==='iron'?'iron':'sword',P.m.mat);P.m.armR.add(P.m.wpn);}
+// rebuild Eira's body with what she wears; the outer group (and P.pos) stays the same object
+function dressPlayer(){
+  const look=Object.assign({},EIRA);
+  for(const sl in P.gear){const it=ITEMS[P.gear[sl]];if(it&&it.look)Object.assign(look,it.look);}
+  const w=ITEMS[P.gear.weapon]||ITEMS.holzschwert;look.weapon=w.w[0];look.wc=w.w[1];
+  const nm=viking(look),g=P.m.g;
+  g.remove(P.m.body);P.m.body.traverse(o=>{if(o.geometry)o.geometry.dispose();});P.m.mat.dispose();
+  g.add(nm.body);Object.assign(P.m,{body:nm.body,legL:nm.legL,legR:nm.legR,armL:nm.armL,armR:nm.armR,head:nm.head,wpn:nm.wpn,mat:nm.mat});
+  P.glow=!!w.glow;
+}
+const owns=id=>P.bag.includes(id)||Object.values(P.gear).includes(id);
+function slotFor(it){return it.slot!=='ring'?it.slot:!P.gear.ring1?'ring1':!P.gear.ring2?'ring2':'ring1';}
+function equip(id){const it=ITEMS[id],i=P.bag.indexOf(id);if(!it||i<0)return;P.bag.splice(i,1);
+  const sl=slotFor(it),old=P.gear[sl];if(old)P.bag.push(old);P.gear[sl]=id;dressPlayer();P.hp=Math.min(P.hp,maxHP());}
+function unequip(sl){if(sl==='weapon'||!P.gear[sl])return;P.bag.push(P.gear[sl]);P.gear[sl]=null;dressPlayer();P.hp=Math.min(P.hp,maxHP());}
+function giveItem(id,wear){if(!owns(id))P.bag.push(id);
+  if(wear==='better'){const cur=ITEMS[P.gear.weapon];if((cur.atk||0)<(ITEMS[id].atk||0))equip(id);}else if(wear)equip(id);}
 
 /* ---------------- DOM layers ---------------- */
 const labelsLayer=$('labels'),fxLayer=$('fx');
@@ -1000,7 +1309,7 @@ const SFX={swing:()=>noise(.13,.25,1800),hit:()=>{tone(170,.14,'square',.09,60);
 const sfx=n=>SFX[n]&&SFX[n]();
 
 /* ---------------- quests ---------------- */
-let Q={mud:{s:0,logs:0},wolves:{s:0,k:0},riddle:{s:0,step:0},raid:{s:0,k:0,boss:false}};
+let Q={mud:{s:0,logs:0},wolves:{s:0,k:0},riddle:{s:0,step:0},raid:{s:0,k:0,boss:false},sea:{v:[],c:[],b:[]}};
 let launched=false,playTime=0,won=false;
 let mode='loading';
 
@@ -1039,11 +1348,11 @@ addNPC('asta','Asta die Schmiedin',8.6,15,{skin:'#f0c49c',hair:'#d8a24a',tunic:'
     if(Q.wolves.s===0)return say('Asta die Schmiedin','Da ist ja mein kluges Mädchen. Wölfe schleichen aus dem Kiefernwald und erschrecken die Schafe, bis sie halb kahl sind. Nimm dein Übungsschwert und verjag vier von ihnen. Sie leben nördlich vom Dorf zwischen den Kiefern. Und denk daran: Du bist schneller als stark.',[
       {t:'Vier Wölfe. Bin schon unterwegs.',f:()=>{Q.wolves.s=1;Q.wolves.k=0;questStart('Die Wölfe im Kiefernwald','Verjage 4 Wölfe im Wald nördlich vom Dorf.');}},{t:'Später, Mama.'}]);
     if(Q.wolves.s===1)return say('Asta die Schmiedin','Ich höre immer noch Heulen aus dem Kiefernwald. Vier Wölfe sollten dem Rudel Manieren beibringen. Wenn du verletzt bist, komm nach Hause. Am Dorffeuer kommst du wieder zu Kräften.');
-    if(Q.wolves.s===2)return say('Asta die Schmiedin','Kein Heulen mehr! Das hast du dir verdient: ein echtes Eisenschwert. Ich habe es klein geschmiedet, für eine Wikingerin, die zuerst mit dem Kopf kämpft und erst dann mit der Klinge.',[{t:'Danke!',f:()=>{Q.wolves.s=3;setSword('iron');P.coins+=3;questDone('Die Wölfe im Kiefernwald','Du erhältst ein Eisenschwert und 3 Silber.',60);}}]);
+    if(Q.wolves.s===2)return say('Asta die Schmiedin','Kein Heulen mehr! Das hast du dir verdient: ein echtes Eisenschwert. Ich habe es klein geschmiedet, für eine Wikingerin, die zuerst mit dem Kopf kämpft und erst dann mit der Klinge.',[{t:'Danke!',f:()=>{Q.wolves.s=3;giveItem('eisenschwert','better');P.coins+=3;questDone('Die Wölfe im Kiefernwald','Du erhältst ein Eisenschwert und 3 Silber.',60);}}]);
     return say('Asta die Schmiedin','Halte die Klinge scharf und deinen Verstand noch schärfer.');
   }});
 addNPC('ulf','Ulf der Händler',-8.6,15,{skin:'#e8b48a',hair:'#3b2a1e',beard:'#3b2a1e',tunic:'#b07a2a',pants:'#3f3a33',girth:1.3,bald:true},{
-  act(){shop();}});
+  act(){trader('ulf');}});
 addNPC('torvald','Torvald der Gewaltige',.2,SHIP_STUCK.z-6.6,{skin:'#e3ad86',hair:'#c9b27a',beard:'#c9b27a',tunic:'#4a6b3a',helmet:'horn',shield:['#2f6a9b','#e9e0c9'],girth:1.7,scale:1.18},{face:0,pose:'push',
   marker:()=>Q.mud.s===1||Q.mud.s===3?'?':'',
   act(){
@@ -1084,13 +1393,48 @@ const stoneNPC={key:'stone',name:'Runenstein',pos:new T.Vector3(stone.x,groundH(
   marker:()=>Q.riddle.s===1?'?':'',act(){riddle();}};
 {const lab=document.createElement('div');lab.className='lbl';lab.innerHTML='<em></em><span>Runenstein</span>';labelsLayer.appendChild(lab);stoneNPC.lab=lab;stoneNPC.mk=lab.querySelector('em');}
 npcList.push(stoneNPC);npcs.stone=stoneNPC;
-
-function shop(){
-  const news=Q.mud.s<4?'Man sagt, das Langschiff steckt schon so lange fest, dass eine Krabbenfamilie eingezogen ist.':Q.wolves.s<3?'Wölfe im Kiefernwald. Schlecht für die Schafe, schlecht fürs Geschäft. Gut für Asta, sie liebt einen guten Vorwand.':Q.riddle.s<3?'Die alte Gunnhild sucht einen klugen Kopf. Ich habe ihr meinen angeboten. Sie hat sehr lange gelacht.':Q.raid.s<3?'Es heißt, Grimkel kann man nicht verletzen, solange er aufpasst. Also... dafür sorgen, dass er nicht mehr aufpasst?':'Seit die Plünderer weg sind, läuft das Geschäft prächtig. Alle wollen Honigkuchen zum Feiern.';
-  say('Ulf der Händler','Ulfs Waren! Honigkuchen, ziemlich frisch, drei Silber das Stück. Jeder bringt sechzig Lebenspunkte zurück in deinen Bauch.',[
-    {t:'Honigkuchen kaufen (3 Silber)',f:()=>{if(P.coins>=3){P.coins-=3;P.cakes++;sfx('coin');say('Ulf der Händler','Gute Wahl! Iss ihn mit R, wenn du ihn brauchst. Sonst noch was?',[{t:'Noch einen kaufen (3 Silber)',f:()=>shop()},{t:'Auf Wiedersehen'}]);}else say('Ulf der Händler','Kein Silber, kein Kuchen. Schau dich auf der Insel um, Silber taucht an den seltsamsten Orten auf. Wölfe und Plünderer haben auch welches dabei.');}},
-    {t:'Gibt es Neuigkeiten?',f:()=>say('Ulf der Händler',news,[{t:'Zurück zu deinen Waren',f:shop},{t:'Auf Wiedersehen'}])},{t:'Auf Wiedersehen'}]);
+// interactables without a body: the longship, treasure chests, Yrsa's raven
+function addStatic(o){const lab=document.createElement('div');lab.className='lbl';lab.innerHTML='<em></em><span></span>';lab.querySelector('span').textContent=o.name;labelsLayer.appendChild(lab);
+  const n=Object.assign({static:true,talkR:2.6,yOff:1.6,marker:()=>'',lab,mk:lab.querySelector('em')},o);npcList.push(n);npcs[n.key]=n;return n;}
+const shipNPC=addStatic({key:'longship',name:'Langschiff',pos:new T.Vector3(0,-50,0),yOff:2.6,talkR:2.4,ptxt:'An Bord gehen',off:()=>!launched||SAIL.on,act(){boardShip();}});
+for(const c of CHESTS){const p=c.g.position;addStatic({key:'chest_'+c.id,name:'Schatztruhe',pos:new T.Vector3(p.x,p.y,p.z),yOff:1.4,talkR:2.3,ptxt:'Schatztruhe öffnen',off:()=>c.open,act(){openChest(c);}});}
+const ISLE_NPC={
+  bernstein:{key:'solveig',name:'Solveig Bernsteinhand',look:{skin:'#f2c9a0',hair:'#f0c060',tunic:'#c9762a',apron:'#efe0b8',braids:true,ribbon:'#f0a030',cheeks:true},
+    extra:{key:'arne',name:'Arne der Fischer',look:{tunic:'#4a6b7a',hair:'#9a9a9a',beard:'#c9c9c9',girth:1.2,helmet:'plain',helmetC:'#6b5a3a'},
+      lines:['Ich fische hier seit vierzig Jahren. Gefangen habe ich hauptsächlich nasse Füße.','Siehst du die Krabben am Strand? Ich sage ihnen jeden Morgen, dass ich keine Angst vor ihnen habe. Sie glauben mir nicht.','Bernstein ist versteinertes Baumharz. Sagt Solveig. Ich glaube, es sind Tränen von Seeungeheuern. Klingt besser.']}},
+  rabenfels:{key:'yrsa',name:'Yrsa Rabenfeder',look:{skin:'#e8c4a4',hair:'#1c1c22',tunic:'#3a3d44',cape:'#15151a',fur:'#5a5f66',braids:true,ribbon:'#a33a2a'}},
+  frost:{key:'hrolf',name:'Hrolf Frostbart',look:{skin:'#efc6a8',hair:'#e9eef2',beard:'#f2f6f8',tunic:'#2f5b86',cape:'#e9eef2',fur:'#ffffff',collar:true,girth:1.5,helmet:'horn',helmetC:'#cfe3f0'},
+    extra:{key:'tove',name:'Tove die Eisfischerin',look:{tunic:'#7a3d5a',hair:'#d8a24a',braids:true,cheeks:true,cape:'#e9eef2',fur:'#ffffff'},
+      lines:['Hier ist es so kalt, dass die Fische schon gefroren aus dem Eisloch springen. Praktisch.','Hrolf behauptet, er hat einmal einen Eiswolf mit einem einzigen Blick verjagt. Ich glaube, es war ein Schneehase.','Der Schneemann da drüben heißt Torvald. Er ist genauso stark wie der echte, und ungefähr genauso gesprächig.']}}};
+for(const I of ISLANDS){const c=ISLE_NPC[I.id];
+  addNPC(c.key,c.name,I.tp[0],I.tp[1],c.look,{face:I.tf,act(){trader(c.key);}});
+  if(c.extra)addNPC(c.extra.key,c.extra.name,I.wc.x,I.wc.z,c.extra.look,{wander:5,act(){say(c.extra.name,c.extra.lines[Math.floor(Math.random()*c.extra.lines.length)]);}});
+  if(I.totem)addStatic({key:'rabe',name:'Der Rabe',pos:new T.Vector3(I.totem[0],groundH(I.totem[0],I.totem[1]),I.totem[1]),yOff:4.2,talkR:2.8,ptxt:'Reden: Der Rabe',
+    act(){say('Der Rabe',['Krah! Silber! Krah! Glänzend! Krah! Ich mag glänzende Sachen.','Krah! Krähenbart? Schlechter Name! Krähen sind dumm. Ich bin ein Rabe. Krah!','Krah! Yrsa sagt, ich darf nicht über die Preise reden. Krah! Viel zu teuer! Krah!'][Math.floor(Math.random()*3)]);}});
 }
+const ISLE_LABELS=[{name:'Fjordheim',sub:'Heimat',x:0,z:2,y:24},...ISLANDS.map(I=>({name:I.name,sub:I.sub,x:I.x,z:I.z,y:24}))];
+for(const L of ISLE_LABELS){const el=document.createElement('div');el.className='lbl isle';el.innerHTML='<em></em><span></span>';el.querySelector('em').textContent=L.name;el.querySelector('span').textContent=L.sub;el.hidden=true;labelsLayer.appendChild(el);L.el=el;}
+function openChest(c){if(c.open)return;c.open=true;if(!Q.sea.c.includes(c.id))Q.sea.c.push(c.id);P.coins+=c.silver;sfx('level');sfx('coin');
+  const p=c.g.position;fxSparkle(p.x,p.y+.8,p.z,50,COL.coin,3);floatText(p.x,p.y+1.6,p.z,'+'+c.silver+' Silber','big');
+  toast('Schatz gefunden!',c.silver+' Silber wandern in Eiras Beutel. Bei den Händlern gibt es dafür gute Ausrüstung.');save();}
+
+// traders: every island has one; wares open the equipment screen in shop mode
+const beaten=k=>Q.sea.b.includes(k);
+const TRADERS={
+  ulf:{name:'Ulf der Händler',wares:['bartaxt','lederkappe','lederwams','lederstiefel','kupferring','knochenamulett'],
+    hello:()=>'Ulfs Waren! Honigkuchen, Äxte und Lederzeug, alles ziemlich frisch. Auf den anderen Inseln gibt es feinere Sachen, sagt man. Aber teurer. Viel teurer.',
+    news:()=>Q.mud.s<4?'Man sagt, das Langschiff steckt schon so lange fest, dass eine Krabbenfamilie eingezogen ist.':Q.wolves.s<3?'Wölfe im Kiefernwald. Schlecht für die Schafe, schlecht fürs Geschäft. Gut für Asta, sie liebt einen guten Vorwand.':Q.riddle.s<3?'Die alte Gunnhild sucht einen klugen Kopf. Ich habe ihr meinen angeboten. Sie hat sehr lange gelacht.':Q.raid.s<3?'Es heißt, Grimkel kann man nicht verletzen, solange er aufpasst. Also... dafür sorgen, dass er nicht mehr aufpasst?':'Seit die Plünderer weg sind, läuft das Geschäft prächtig. Alle wollen Honigkuchen zum Feiern.'},
+  solveig:{name:'Solveig Bernsteinhand',wares:['walbeinspeer','bronzehelm','krabbenpanzer','sandlaeufer','bernsteinring','bernsteinamulett'],
+    hello:()=>'Willkommen auf Bernsteinholm! Hier spült das Meer Bernstein an den Strand, und manchmal auch Krabben, so groß wie Schweine. Ich mache aus beidem Ausrüstung.',
+    news:()=>beaten('kingcrab')?'Seit die Königskrabbe weg ist, trauen sich sogar die Möwen wieder an den Strand. Gut gemacht, Kleine!':'Die Königskrabbe hockt am anderen Ende der Insel auf einer alten Truhe. Wer sie vertreibt, wird reich. Wer es versucht und scheitert, wird flach.'},
+  yrsa:{name:'Yrsa Rabenfeder',wares:['rabenklinge','rabenhelm','kettenhemd','seestiefel','rabenring','rabenauge'],
+    hello:()=>'Ein Gast auf Rabenfels? Selten. Die meisten fürchten die Seeräuber hinter den Felsen. Ich fürchte nur schlechte Geschäfte. Sieh dir meine Waren an.',
+    news:()=>beaten('captain')?'Krähenbart ist besiegt? Dann schlafe ich heute Nacht zum ersten Mal seit Jahren gut. Mein Rabe auch.':'Hauptmann Krähenbart bewacht seine Beute oben zwischen den Felsen. Er ist laut, eitel und hat eine Axt so groß wie ein Ruder.'},
+  hrolf:{name:'Hrolf Frostbart',wares:['frostklinge','nordhelm','nordlichtpanzer','baerenstiefel','nordlichtring','frostherz'],
+    hello:()=>'Brrr! Komm näher ans Feuer, Kleine, sonst friert dir die Nase ab. Meine Waren sind die besten im ganzen Fjord, geschmiedet im Nordlicht. Billig sind sie nicht.',
+    news:()=>beaten('alpha')?'Frostzahn ist besiegt? Bei meinem Bart, das erzähle ich noch meinen Enkeln! Und deren Enkeln.':'Frostzahn der Leitwolf streift mit seinem Rudel durch den Schnee. Sie bewachen eine Truhe, die schon mein Großvater nicht öffnen konnte.'}};
+function trader(k){const tr=TRADERS[k],shop={t:'Waren ansehen',f:()=>openGear(k)};
+  say(tr.name,tr.hello(),[shop,{t:'Gibt es Neuigkeiten?',f:()=>say(tr.name,tr.news(),[shop,{t:'Auf Wiedersehen'}])},{t:'Auf Wiedersehen'}]);}
 const RIDDLES=[
   ['Je mehr du von mir machst, desto mehr lässt du hinter dir. Was bin ich?',['Schritte','Silbermünzen','Honigkuchen'],0],
   ['Ich laufe, doch ich gehe nie. Ich habe eine Mündung, doch spreche nie, und ein Bett, doch schlafe nie. Was bin ich?',['Ein Wolf','Ein Fluss','Torvald'],1],
@@ -1123,60 +1467,75 @@ let rollers=[];
 
 /* ---------------- enemies ---------------- */
 const ET={
-  wolf:{hp:30,dmg:5,speed:4.6,walk:1.5,reach:1.5,rate:1.1,aggro:11,leash:22,xp:20,coin:.5,r:.55},
-  raider:{hp:60,dmg:9,speed:3.7,walk:1.2,reach:1.8,rate:1.25,aggro:13,leash:26,xp:40,coin:1,r:.5},
-  boss:{hp:260,dmg:13,speed:3.3,walk:1.1,reach:2.2,rate:1.5,aggro:14,leash:28,xp:150,coin:1,r:.8}};
+  wolf:{hp:30,dmg:5,speed:4.6,walk:1.5,reach:1.5,rate:1.1,aggro:11,leash:22,xp:20,coin:.5,silver:[1,1],r:.55,beast:true,respawn:40,starY:1.4,barY:1.5},
+  raider:{hp:60,dmg:9,speed:3.7,walk:1.2,reach:1.8,rate:1.25,aggro:13,leash:26,xp:40,coin:1,silver:[2,2],r:.5,starY:2.35,barY:2.5},
+  boss:{hp:260,dmg:13,speed:3.3,walk:1.1,reach:2.2,rate:1.5,aggro:14,leash:28,xp:150,coin:1,silver:[10,10],r:.8,heavy:true,armor:true,title:'Grimkel Eisenbart',starY:2.35,barY:3.4},
+  crab:{hp:42,dmg:7,speed:3.2,walk:1,reach:1.5,rate:1.2,aggro:9,leash:16,xp:28,coin:.8,silver:[1,3],r:.6,beast:true,respawn:60,model:'crab',starY:1.25,barY:1.35},
+  kingcrab:{hp:240,dmg:14,speed:3,walk:.9,reach:2.5,rate:1.5,aggro:11,leash:18,xp:130,coin:1,silver:[25,25],r:1.15,beast:true,heavy:true,boss:true,scale:2,model:'crab',title:'Die Königskrabbe',starY:1.25,barY:2.7},
+  robber:{hp:85,dmg:12,speed:3.8,walk:1.2,reach:1.8,rate:1.2,aggro:13,leash:24,xp:50,coin:1,silver:[3,5],r:.5,respawn:75,model:'robber',starY:2.35,barY:2.5},
+  captain:{hp:320,dmg:17,speed:3.4,walk:1.1,reach:2.2,rate:1.4,aggro:14,leash:26,xp:190,coin:1,silver:[40,40],r:.8,heavy:true,boss:true,model:'captain',title:'Hauptmann Krähenbart',starY:2.35,barY:3.3},
+  icewolf:{hp:80,dmg:13,speed:5,walk:1.5,reach:1.6,rate:1.05,aggro:12,leash:22,xp:55,coin:1,silver:[3,6],r:.6,beast:true,respawn:75,model:'icewolf',starY:1.4,barY:1.6},
+  alpha:{hp:400,dmg:21,speed:4.6,walk:1.4,reach:2.3,rate:1.2,aggro:14,leash:24,xp:270,coin:1,silver:[60,60],r:1,beast:true,heavy:true,boss:true,scale:1.6,model:'icewolf',title:'Frostzahn der Leitwolf',starY:1.4,barY:2.6}};
 let enemies=[],respawns=[];
 function spawnEnemy(type,x,z){
   const d=ET[type];let m;
   if(type==='wolf')m=wolfModel();
+  else if(d.model==='icewolf')m=wolfModel('#dfe7ee','#a3b3c2','#ffffff','#7fdcff');
+  else if(d.model==='crab')m=crabModel();
   else if(type==='raider')m=viking({tunic:'#4b4f55',pants:'#2f2f33',trim:'#7a7f86',helmet:'horn',helmetC:'#6e7378',beard:'#3b2a1e',hair:'#2b1d14',cape:'#2a2d33',fur:'#5d544b',shield:['#3a3d42','#8a8d91'],weapon:'axe',girth:1.2});
+  else if(d.model==='robber')m=viking({tunic:'#2d3b33',pants:'#2a2622',trim:'#6b6e73',helmet:'plain',helmetC:'#55595e',beard:'#1c1612',hair:'#1c1612',cape:'#1c1c22',fur:'#3a3430',shield:['#1c1c22','#6b6e73'],weapon:'axe',girth:1.2});
+  else if(d.model==='captain')m=viking({tunic:'#1f2a24',pants:'#1c1c22',trim:'#a33a2a',helmet:'wing',helmetC:'#2a2d33',wingC:'#15151a',beard:'#15151a',hair:'#15151a',cape:'#15151a',fur:'#2a2622',shield:['#15151a','#a33a2a'],weapon:'axe',girth:1.5,scale:1.3});
   else m=viking({tunic:'#3a3f46',pants:'#26262a',trim:'#a33a2a',helmet:'horn',helmetC:'#4d5156',beard:'#9aa0a6',hair:'#5a5f66',cape:'#5b1f1f',fur:'#3a3430',shield:['#5b1f1f','#26262a'],weapon:'axe',girth:1.5,scale:1.35});
+  if(d.scale)m.g.scale.setScalar(d.scale);
   m.g.position.set(x,groundH(x,z),z);scene.add(m.g);
   const stars=new T.Group();for(let i=0;i<3;i++){const s=new T.Mesh(new T.OctahedronGeometry(.13),new T.MeshBasicMaterial({color:'#ffe066'}));s.position.set(Math.cos(i*2.1)*.45,0,Math.sin(i*2.1)*.45);stars.add(s);}
-  stars.position.y=type==='wolf'?1.4:2.35;stars.visible=false;m.g.add(stars);
-  const bar=document.createElement('div');bar.className='eb'+(type==='boss'?' boss':'');bar.innerHTML=(type==='boss'?'<b>Grimkel Eisenbart</b>':'')+'<i></i>';bar.hidden=true;labelsLayer.appendChild(bar);
-  const e={type,d,m,hp:d.hp,max:d.hp,home:{x,z},state:'idle',atk:0,anim:0,stun:0,ph:rnd()*6,wt:rnd()*3,tx:x,tz:z,dead:0,hit:0,face:rnd()*6,stars,bar,fill:bar.querySelector('i'),base:m.g.scale.x,barY:type==='wolf'?1.5:type==='boss'?3.4:2.5};
+  stars.position.y=d.starY;stars.visible=false;m.g.add(stars);
+  const bar=document.createElement('div');bar.className='eb'+(d.title?' boss':'');bar.innerHTML=(d.title?'<b></b>':'')+'<i></i>';if(d.title)bar.querySelector('b').textContent=d.title;bar.hidden=true;labelsLayer.appendChild(bar);
+  const e={type,d,m,hp:d.hp,max:d.hp,home:{x,z},state:'idle',atk:0,anim:0,stun:0,ph:rnd()*6,wt:rnd()*3,tx:x,tz:z,dead:0,hit:0,face:rnd()*6,stars,bar,fill:bar.querySelector('i'),base:m.g.scale.x,barY:d.barY};
   enemies.push(e);return e;
 }
+function removeEnemy(e){scene.remove(e.m.g);e.bar.remove();e.gone=true;}
+function spawnIslandEnemies(){for(const I of ISLANDS)for(const s of I.spawns){if(ET[s.type].boss&&Q.sea.b.includes(s.type))continue;spawnEnemy(s.type,s.x,s.z);}}
 function spawnWolves(){for(const d of DENS)for(let i=0;i<3;i++)spawnEnemy('wolf',d.x+Math.cos(i*2.1)*2.5,d.z+Math.sin(i*2.1)*2.5);}
 function spawnRaiders(){
-  for(const e of enemies)if(e.type!=='wolf'){scene.remove(e.m.g);e.bar.remove();}
-  enemies=enemies.filter(e=>e.type==='wolf');
+  const isRaid=e=>e.type==='raider'||e.type==='boss';
+  for(const e of enemies)if(isRaid(e)){scene.remove(e.m.g);e.bar.remove();}
+  enemies=enemies.filter(e=>!isRaid(e));
   spawnEnemy('raider',CAMP.x-3,CAMP.z+6);spawnEnemy('raider',CAMP.x+5,CAMP.z-3);spawnEnemy('raider',CAMP.x-6,CAMP.z-1);spawnEnemy('boss',CAMP.x+2,CAMP.z+1);
 }
 function damageEnemy(e,amount,fromIdea){
   if(e.dead)return;
   let dmg=amount??Math.round(playerDmg()*(.85+Math.random()*.3)),crit=false;
-  if(!fromIdea&&Math.random()<.12){dmg=Math.round(dmg*1.8);crit=true;}
+  if(!fromIdea&&Math.random()<.12+gearStat('crit')/100){dmg=Math.round(dmg*1.8);crit=true;}
   const p=e.m.g.position;
-  if(e.type==='boss'&&e.stun<=0&&!fromIdea){dmg=Math.max(1,Math.round(dmg*.3));floatText(p.x,p.y+3.6,p.z,'Klong!','bad');
+  if(e.d.armor&&e.stun<=0&&!fromIdea){dmg=Math.max(1,Math.round(dmg*.3));floatText(p.x,p.y+3.6,p.z,'Klong!','bad');
     if(!e.warned){e.warned=true;toast('Seine Rüstung ist zu dick!','Mach Grimkel mit einem Geistesblitz (Q) schwindelig, dann schlag zu.');}}
   e.hp-=dmg;e.hit=.15;if(e.state==='idle')e.state='chase';
-  if(e.type!=='boss'){const dx=p.x-P.pos.x,dz=p.z-P.pos.z,l=Math.hypot(dx,dz)||1;moveEntity(p,dx/l*.5,dz/l*.5,e.d.r);}
-  floatText(p.x,p.y+(e.type==='wolf'?1.4:2.4)*e.base,p.z,(crit?dmg+'!':String(dmg)),crit?'crit':'');sfx('hit');fxSparks(p.x,p.y+(e.type==='wolf'?.8:1.3)*e.base,p.z,crit?20:10);
+  if(!e.d.heavy){const dx=p.x-P.pos.x,dz=p.z-P.pos.z,l=Math.hypot(dx,dz)||1;moveEntity(p,dx/l*.5,dz/l*.5,e.d.r);}
+  floatText(p.x,p.y+e.barY-.1,p.z,(crit?dmg+'!':String(dmg)),crit?'crit':'');sfx('hit');fxSparks(p.x,p.y+e.barY*.5,p.z,crit?20:10);
   if(e.hp<=0)killEnemy(e);
 }
 function killEnemy(e){
   e.dead=.001;e.bar.hidden=true;e.stars.visible=false;e.m.mat.emissive.setRGB(0,0,0);const p=e.m.g.position;fxDust(p.x,p.y,p.z,12);
   gainXP(e.d.xp,p);
-  if(Math.random()<e.d.coin){const n=e.type==='boss'?10:e.type==='raider'?2:1;P.coins+=n;floatText(p.x,p.y+1,p.z,'+'+n+' Silber','xp');sfx('coin');}
+  if(Math.random()<e.d.coin){const n=e.d.silver[0]+Math.floor(Math.random()*(e.d.silver[1]-e.d.silver[0]+1));P.coins+=n;floatText(p.x,p.y+1,p.z,'+'+n+' Silber','xp');sfx('coin');}
   if(e.type==='wolf'&&Q.wolves.s===1){Q.wolves.k++;if(Q.wolves.k>=4){Q.wolves.s=2;toast('Das Rudel ist geflohen','Kehre zu Asta in die Schmiede zurück.');save();}}
-  if(e.type!=='wolf'&&Q.raid.s===1){if(e.type==='boss')Q.raid.boss=true;else Q.raid.k++;
+  if(e.d.boss&&!Q.sea.b.includes(e.type)){Q.sea.b.push(e.type);floatText(p.x,p.y+e.barY,p.z,'Besiegt!','big');toast(e.d.title+' ist besiegt!','Die Schatztruhe ganz in der Nähe gehört jetzt dir.');save();}
+  if((e.type==='raider'||e.type==='boss')&&Q.raid.s===1){if(e.type==='boss')Q.raid.boss=true;else Q.raid.k++;
     if(e.type==='boss')floatText(p.x,p.y+3,p.z,'Grimkel flieht!','big');
     if(Q.raid.k>=3&&Q.raid.boss){Q.raid.s=2;toast('Die grauen Segel sind besiegt!','Kehre zu Häuptling Bjarke zurück.');save();}}
 }
 function updateEnemy(e,dt,t){
   const g=e.m.g,p=g.position,d=e.d;
   if(e.dead){e.dead+=dt;g.rotation.z=Math.min(1,e.dead*3)*Math.PI/2;if(e.dead>2)p.y-=dt*.7;
-    if(e.dead>3.4){scene.remove(g);e.bar.remove();e.gone=true;if(e.type==='wolf')respawns.push({t:40,x:e.home.x,z:e.home.z});}return;}
+    if(e.dead>3.4){scene.remove(g);e.bar.remove();e.gone=true;if(e.d.respawn)respawns.push({t:e.d.respawn,x:e.home.x,z:e.home.z,type:e.type});}return;}
   if(e.hit>0)e.hit-=dt;const hk=Math.max(0,e.hit);g.scale.setScalar(e.base*(1+hk));e.m.mat.emissive.setRGB(hk*4,hk*1.3,0);
   e.atk-=dt;e.anim=Math.max(0,e.anim-dt);
-  if(e.stun>0){e.stun-=dt;e.stars.visible=true;e.stars.rotation.y+=dt*5;if(e.type==='wolf')animWolf(e.m,0,0);else animHuman(e.m,0,0);p.y=groundH(p.x,p.z);return;}
+  if(e.stun>0){e.stun-=dt;e.stars.visible=true;e.stars.rotation.y+=dt*5;if(e.d.beast)animWolf(e.m,0,0);else animHuman(e.m,0,0);p.y=groundH(p.x,p.z);return;}
   e.stars.visible=false;
   const dx=P.pos.x-p.x,dz=P.pos.z-p.z,dp=Math.hypot(dx,dz),dh=Math.hypot(p.x-e.home.x,p.z-e.home.z),pv=Math.hypot(P.pos.x-VILLAGE.x,P.pos.z-VILLAGE.z);
-  if(e.state==='idle'&&P.alive&&mode==='play'&&dp<d.aggro&&pv>30&&dh<d.leash){e.state='chase';if(e.type==='wolf'&&t-(window._howl||-9)>6){window._howl=t;sfx('howl');}}
-  if(e.state==='chase'&&(dh>d.leash+6||!P.alive||pv<28))e.state='return';
+  if(e.state==='idle'&&P.alive&&mode==='play'&&dp<d.aggro&&!inSafe(P.pos.x,P.pos.z)&&dh<d.leash){e.state='chase';if(e.type==='wolf'&&t-(window._howl||-9)>6){window._howl=t;sfx('howl');}}
+  if(e.state==='chase'&&(dh>d.leash+6||!P.alive||inSafe(P.pos.x,P.pos.z,2)))e.state='return';
   let mx=0,mz=0,spd=0;
   if(e.state==='chase'){e.face=Math.atan2(dx,dz);
     if(dp>d.reach){mx=dx/dp;mz=dz/dp;spd=d.speed;}
@@ -1188,22 +1547,27 @@ function updateEnemy(e,dt,t){
   if(spd>0){moveEntity(p,mx*spd*dt,mz*spd*dt,d.r);e.ph+=dt*spd*2.3;}
   g.rotation.y=angLerp(g.rotation.y,e.face,1-Math.exp(-10*dt));p.y=groundH(p.x,p.z);
   const amt=spd>0?Math.min(1,spd/3):0;
-  if(e.type==='wolf'){animWolf(e.m,amt,e.ph);e.m.head.position.z=e.m.headZ+(e.anim>0?Math.sin(e.anim/.35*Math.PI)*.3:0);}
+  if(e.d.beast){animWolf(e.m,amt,e.ph);e.m.head.position.z=e.m.headZ+(e.anim>0?Math.sin(e.anim/.35*Math.PI)*.3:0);}
   else{animHuman(e.m,amt,e.ph,e.anim>0);if(e.anim>0){const k=1-e.anim/.35;e.m.armR.rotation.x=lerp(-2.7,-.5,ease(k));}else e.m.armR.rotation.x=lerp(e.m.armR.rotation.x,Math.sin(e.ph)*.6*amt,.2);}
 }
 
 /* ---------------- player actions ---------------- */
 function gainXP(n,p){
   P.xp+=n;if(p)floatText(p.x,p.y+2,p.z,'+'+n+' EP','xp');
-  while(P.xp>=xpNeed()){P.xp-=xpNeed();P.lvl++;P.maxHp+=20;P.hp=P.maxHp;sfx('level');fxSparkle(P.pos.x,P.pos.y+.5,P.pos.z,50,COL.idea,4);floatText(P.pos.x,P.pos.y+2.4,P.pos.z,'Stufe aufgestiegen!','big');toast('Stufe '+P.lvl+'!','Eira wird stärker: mehr Lebenspunkte, härtere Schläge.');}
+  while(P.xp>=xpNeed()){P.xp-=xpNeed();P.lvl++;P.maxHp+=20;P.hp=maxHP();sfx('level');fxSparkle(P.pos.x,P.pos.y+.5,P.pos.z,50,COL.idea,4);floatText(P.pos.x,P.pos.y+2.4,P.pos.z,'Stufe aufgestiegen!','big');toast('Stufe '+P.lvl+'!','Eira wird stärker: mehr Lebenspunkte, härtere Schläge.');}
 }
 function questStart(name,obj){sfx('quest');toast('Neue Aufgabe: '+name,obj);save();}
 function questDone(name,reward,xp){sfx('quest');toast('Aufgabe erfüllt: '+name,reward);gainXP(xp);save();}
 function hurtPlayer(n){
   if(!P.alive||mode!=='play')return;
+  n=Math.max(1,Math.round(n*30/(30+gearStat('def'))));
   P.hp-=n;P.lastHurt=playTime;P.hurtT=.25;flash('hurt');sfx('hurt');floatText(P.pos.x,P.pos.y+1.9,P.pos.z,'-'+n,'bad');
-  if(P.hp<=0){P.hp=0;P.alive=false;mode='dead';$('dead').hidden=false;$('prompt').hidden=true;
-    setTimeout(()=>{$('dead').hidden=true;P.alive=true;P.hp=P.maxHp;P.pos.set(0,groundH(0,19),19);P.face=Math.PI;
+  if(P.hp<=0){P.hp=0;P.alive=false;mode='dead';
+    const I=isleOf(P.pos.x,P.pos.z),aboard=I&&shipAt===I.id;
+    $('deadP').textContent=aboard?'Die Mannschaft trägt Eira zurück zum Langschiff. Nach einer Mütze Schlaf an Deck steht sie wieder auf den Beinen.':'Torvald trägt Eira nach Hause ins Langhaus. Eine Nacht guter Schlaf, und sie steht wieder auf den Beinen.';
+    $('dead').hidden=false;$('prompt').hidden=true;
+    setTimeout(()=>{$('dead').hidden=true;P.alive=true;P.hp=maxHP();
+      if(aboard){const d=I.dock;P.pos.set(d.px,walkH(d.px,d.pz),d.pz);P.face=d.pf;}else{P.pos.set(0,groundH(0,19),19);P.face=Math.PI;}
       for(const e of enemies)if(!e.dead&&e.state!=='idle')e.state='return';mode='play';save();},3200);}
 }
 function attack(){
@@ -1230,8 +1594,8 @@ function brightIdea(){
 function eat(){
   if(mode!=='play'||!P.alive)return;
   if(P.cakes<=0){floatText(P.pos.x,P.pos.y+2,P.pos.z,'Keine Honigkuchen','xp');return;}
-  if(P.hp>=P.maxHp){floatText(P.pos.x,P.pos.y+2,P.pos.z,'Kein Hunger','xp');return;}
-  P.cakes--;const h=Math.min(60,P.maxHp-P.hp);P.hp+=h;sfx('eat');fxSparkle(P.pos.x,P.pos.y+1,P.pos.z,18,COL.heal,2);floatText(P.pos.x,P.pos.y+2,P.pos.z,'+'+h,'heal');
+  if(P.hp>=maxHP()){floatText(P.pos.x,P.pos.y+2,P.pos.z,'Kein Hunger','xp');return;}
+  P.cakes--;const h=Math.min(60,maxHP()-P.hp);P.hp+=h;sfx('eat');fxSparkle(P.pos.x,P.pos.y+1,P.pos.z,18,COL.heal,2);floatText(P.pos.x,P.pos.y+2,P.pos.z,'+'+h,'heal');
 }
 
 /* ---------------- ship launch cutscene ---------------- */
@@ -1245,7 +1609,7 @@ function startLaunch(){
 function updateCut(dt){
   cut.t+=dt;const t=cut.t;
   const k=ease(clamp((t-1.2)/3.4,0,1));
-  ship.position.z=lerp(SHIP_STUCK.z,SHIP_FLOAT.z,k);
+  ship.position.z=lerp(SHIP_STUCK.z,SHIP_FLOAT.z,k);ship.position.x=lerp(SHIP_STUCK.x,SHIP_FLOAT.x,k);
   ship.position.y=lerp(cut.y0,SHIP_Y,k);ship.rotation.z=lerp(.07,0,k);
   for(const r of rollers)r.rotation.x+=dt*(t>1.2&&t<4.6?3:0);
   if(t>2.2&&t<5)fxSplash(ship.position.x+R()*3.4,.1,ship.position.z+3.5+R()*2,2);
@@ -1253,21 +1617,90 @@ function updateCut(dt){
   const mid=(SHIP_STUCK.z+SHIP_FLOAT.z)/2;
   camera.position.lerp(new T.Vector3(16,7,mid-6),1-Math.exp(-3*dt));camera.lookAt(0,1,lerp(SHIP_STUCK.z,ship.position.z,.6));
   if(t>5.2){
-    mode='play';cut=null;launched=true;removeShipSolids();
+    mode='play';cut=null;launched=true;removeShipSolids();placeShipAt('fjordheim');
     for(const r of rollers)scene.remove(r);rollers=[];
     for(const key of ['torvald','knut','sten']){const n=npcs[key];n.pose='cheer';n.pos.z=Math.min(n.pos.z,shoreZ-3);n.pos.y=groundH(n.pos.x,n.pos.z);addSolid(n.pos.x,n.pos.z,.6,'cheer');n.face0=Math.PI;}
     Q.mud.s=4;P.coins+=5;questDone('Fest im Schlamm','Das Langschiff schwimmt! Häuptling Bjarke schickt dir 5 Silber.',60);
+    toast('Das Langschiff ist bereit','Am Steg kannst du an Bord gehen und zu den anderen Inseln segeln.');
   }
+}
+
+/* ---------------- sailing ---------------- */
+let shipAt='fjordheim';
+const SAIL={on:false,spd:0,turn:0,head:0,near:null,anim:null,dragT:-1e9,wake:0,edgeT:-99,bumpT:-99};
+const tmpV2=new T.Vector3();
+// things the hull must not cross besides land: the raiders' ship and the rowboat
+const SEA_OBST=[];
+{const a=raiderShip.rotation.y,fx=Math.sin(a),fz=Math.cos(a);for(const u of[-3.6,0,3.6])SEA_OBST.push({x:raiderShip.position.x+fx*u,z:raiderShip.position.z+fz*u,r:2.4});
+ SEA_OBST.push({x:boat.position.x,z:boat.position.z,r:1.5});}
+function seaBad(x,z){let b=Math.max(0,groundH(x,z)+1.25);if(onPier(x,z,.35))b+=3;for(const o of SEA_OBST){const d=Math.hypot(x-o.x,z-o.z);if(d<o.r)b+=1+o.r-d;}return b;}
+const HULL=[[5.1,0],[3,1.45],[3,-1.45],[0,1.75],[0,-1.75],[-3,1.45],[-3,-1.45],[-5,0]];
+function hullBad(x,z,h){const fx=Math.sin(h),fz=Math.cos(h);return HULL.map(([u,v])=>seaBad(x+fx*u+fz*v,z+fz*u-fx*v));}
+// a move is fine unless it pushes some part of the hull further into shallow water or an obstacle
+function hullOK(x0,z0,h0,x1,z1,h1){const a=hullBad(x0,z0,h0),b=hullBad(x1,z1,h1);for(let i=0;i<a.length;i++)if(b[i]>0&&b[i]>a[i]+1e-4)return false;return true;}
+function stowOars(on){const [o,i]=ship.userData.oars;o.visible=!on;i.visible=on;}
+function placeShipAt(id){const d=dockById(id);stowOars(true);shipAt=d.id;ship.position.set(d.bx,SHIP_Y,d.bz);ship.rotation.set(0,d.bh,0);SAIL.head=d.bh;shipNPC.pos.set(d.px,PIER.y,d.pz);}
+function nearestDock(x,z){let best=DOCKS[0],bd=1e9;for(const d of DOCKS){const dd=Math.hypot(d.bx-x,d.bz-z);if(dd<bd){bd=dd;best=d;}}return [best,bd];}
+function boardShip(){
+  if(!launched||mode!=='play')return;
+  SAIL.on=true;stowOars(false);SAIL.spd=0;SAIL.turn=0;SAIL.head=ship.rotation.y;SAIL.anim=null;SAIL.near=null;mode='sail';nearNPC=null;$('prompt').hidden=true;
+  cam.yaw=SAIL.head+Math.PI;cam.pitch=Math.max(cam.pitch,.3);SAIL.dragT=-1e9;sfx('quest');
+  toast('Leinen los!',coarse?'Steuere mit dem Joystick. Nahe an einem Steg tippst du auf Anlegen.':'W und S: Fahrt · A und D: steuern · E: an einem Steg anlegen');save();
+}
+function dockAt(d){if(SAIL.anim)return;SAIL.anim={t:0,dur:2.8,d,x0:ship.position.x,z0:ship.position.z,cx:d.bx+d.ux*13,cz:d.bz+d.uz*13,h0:SAIL.head};SAIL.spd=0;SAIL.turn=0;}
+function finishDock(d){
+  SAIL.anim=null;SAIL.on=false;SAIL.spd=0;placeShipAt(d.id);mode='play';
+  P.pos.set(d.px,walkH(d.px,d.pz),d.pz);P.face=d.pf;cam.yaw=P.face+Math.PI;
+  const I=ISLANDS.find(I=>I.id===d.id),first=!!I&&!Q.sea.v.includes(d.id);if(first)Q.sea.v.push(d.id);
+  sfx('quest');toast(first?'Land in Sicht: '+d.name:d.name,I?(first?I.intro:'Willkommen zurück auf '+d.name+'.'):'Willkommen zu Hause in Fjordheim.');
+  if(first)gainXP(25,P.pos);
+  save();
+}
+function updateSail(dt,t){
+  const sp=ship.position,live=mode==='sail';
+  if(live&&SAIL.anim){const a=SAIL.anim,d=a.d;a.t+=dt;const k=ease(clamp(a.t/a.dur,0,1)),u=1-k;
+    // glide along a curve through a point off the pier, swinging round so the bow ends up facing the sea
+    sp.x=u*u*a.x0+2*u*k*a.cx+k*k*d.bx;sp.z=u*u*a.z0+2*u*k*a.cz+k*k*d.bz;SAIL.head=angLerp(a.h0,d.bh,k);
+    if(a.t>=a.dur){finishDock(d);return;}
+  }else if(live){
+    let f=0,r=0;
+    if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA||keys.ArrowLeft)r-=1;if(keys.KeyD||keys.ArrowRight)r+=1;
+    f=clamp(f+joy.y,-1,1);r=clamp(r+joy.x,-1,1);
+    if(f>0)SAIL.spd+=f*5*dt;else if(f<0)SAIL.spd+=f*7*dt;else SAIL.spd*=Math.exp(-.45*dt);
+    SAIL.spd=clamp(SAIL.spd,-3.5,14);
+    const steer=.55*(.3+.7*Math.min(1,Math.abs(SAIL.spd)/5))*(SAIL.spd<-.2?-1:1);
+    SAIL.turn=lerp(SAIL.turn,-r*steer,1-Math.exp(-4*dt));
+    const nh=SAIL.head+SAIL.turn*dt;
+    if(hullOK(sp.x,sp.z,SAIL.head,sp.x,sp.z,nh))SAIL.head=nh;else SAIL.turn*=.3;
+    const nx=sp.x+Math.sin(SAIL.head)*SAIL.spd*dt,nz=sp.z+Math.cos(SAIL.head)*SAIL.spd*dt;
+    if(hullOK(sp.x,sp.z,SAIL.head,nx,nz,SAIL.head)){sp.x=nx;sp.z=nz;}
+    else{if(Math.abs(SAIL.spd)>2.5&&t-SAIL.bumpT>1){SAIL.bumpT=t;sfx('hit');const s=Math.sign(SAIL.spd);fxSplash(sp.x+Math.sin(SAIL.head)*5*s,.2,sp.z+Math.cos(SAIL.head)*5*s,12);}SAIL.spd*=-.2;}
+    const rad=Math.hypot(sp.x,sp.z);
+    if(rad>236){sp.x*=236/rad;sp.z*=236/rad;SAIL.spd*=.95;if(t-SAIL.edgeT>8){SAIL.edgeT=t;toast('Hier enden die Gewässer des Fjords','Hinter den Bergen wartet nur kaltes, endloses Meer. Kehr lieber um.');}}
+    const [d,dd]=nearestDock(sp.x,sp.z);SAIL.near=dd<24?d:null;
+  }
+  ship.rotation.set(Math.sin(t*.7)*.015,SAIL.head,-SAIL.turn*.35*Math.min(1,Math.abs(SAIL.spd)/6)+Math.sin(t*.9)*.03);
+  sp.y=SHIP_Y+Math.sin(t*1.2)*.1;
+  // Eira stands at the stern and steers
+  ship.updateMatrixWorld();P.pos.copy(tmpV2.set(0,-.3,-3.3).applyMatrix4(ship.matrixWorld));
+  P.face=SAIL.head;P.m.g.rotation.y=P.face;animHuman(P.m,0,0);P.m.armR.rotation.x=lerp(P.m.armR.rotation.x,-.5,.1);
+  // bow wave and wake
+  const as=Math.abs(SAIL.spd);SAIL.wake+=dt*as;
+  while(SAIL.wake>1.2){SAIL.wake-=1.2;const fx=Math.sin(SAIL.head),fz=Math.cos(SAIL.head),u=SAIL.spd>0?4.7:-4.7;
+    for(const s of[-1,1]){smoke.emit(sp.x+fx*u+fz*s*.8,.2,sp.z+fz*u-fx*s*.8,fz*s*1.6,.7+rnd()*.5,-fx*s*1.6,1.1,.4,1.2,.6,COL.foam,1.6,.8);
+      smoke.emit(sp.x+fz*s*1.85,.12,sp.z-fx*s*1.85,fz*s*.8,.25,-fx*s*.8,1.4,.5,1.4,.4,COL.foam,.4,.6);}
+    smoke.emit(sp.x-fx*u*1.12,.12,sp.z-fz*u*1.12,0,.2,0,1.8,.6,1.6,.4,COL.foam,0,.5);}
 }
 
 /* ---------------- input ---------------- */
 const keys={};
-const cam={yaw:0,pitch:.42,dist:9};
+const cam={yaw:0,pitch:.42,dist:9,sd:20};
 const joy={x:0,y:0,id:null};
 addEventListener('keydown',e=>{
   if(e.repeat&&!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return;
   keys[e.code]=true;
   if(!$('menu').hidden){if(e.code==='Escape'||e.code==='KeyP'){closeMenu();e.preventDefault();}return;}
+  if(!$('gear').hidden){if(e.code==='Escape'||e.code==='KeyI'){closeGear();e.preventDefault();}return;}
   if(mode==='dialog'){
     const b=[...$('opts').children];const n=parseInt(e.key,10);
     if(n>=1&&n<=b.length){b[n-1].click();e.preventDefault();}
@@ -1275,9 +1708,18 @@ addEventListener('keydown',e=>{
     else if((e.code==='Enter'||e.code==='KeyE'||e.code==='Space')&&b.length===1){b[0].click();e.preventDefault();}
     return;
   }
+  if(mode==='sail'){
+    if(e.code==='KeyE'||e.code==='Enter')interact();
+    else if(e.code==='KeyI')openGear();
+    else if(e.code==='KeyM'){muted=!muted;toast(muted?'Ton aus':'Ton an');}
+    else if(e.code==='Escape'||e.code==='KeyP'){openMenu();e.preventDefault();}
+    if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
+    return;
+  }
   if(mode!=='play')return;
   if(e.code==='Space'||e.code==='KeyF'){attack();e.preventDefault();}
   else if(e.code==='KeyE'||e.code==='Enter')interact();
+  else if(e.code==='KeyI')openGear();
   else if(e.code==='KeyQ')brightIdea();
   else if(e.code==='KeyR')eat();
   else if(e.code==='KeyM'){muted=!muted;toast(muted?'Ton aus':'Ton an');}
@@ -1287,13 +1729,13 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 let drag=null;
-canvas.addEventListener('pointerdown',e=>{if(mode!=='play')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),type:e.pointerType};try{canvas.setPointerCapture(e.pointerId);}catch(_){}canvas.focus();ac();});
+canvas.addEventListener('pointerdown',e=>{if(mode!=='play'&&mode!=='sail')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),type:e.pointerType};try{canvas.setPointerCapture(e.pointerId);}catch(_){}canvas.focus();ac();});
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
-  cam.yaw-=dx*.006;cam.pitch=clamp(cam.pitch+dy*.004,.08,1.25);});
+  cam.yaw-=dx*.006;cam.pitch=clamp(cam.pitch+dy*.004,.08,1.25);if(SAIL.on)SAIL.dragT=performance.now();});
 const endDrag=e=>{if(!drag||drag.id!==e.pointerId)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy);
   if(drag.type==='mouse'&&e.button===0&&moved<6&&performance.now()-drag.t<350)attack();drag=null;};
 canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',()=>{drag=null;});
-canvas.addEventListener('wheel',e=>{cam.dist=clamp(cam.dist+e.deltaY*.01,4.5,18);e.preventDefault();},{passive:false});
+canvas.addEventListener('wheel',e=>{if(SAIL.on)cam.sd=clamp(cam.sd+e.deltaY*.02,10,34);else cam.dist=clamp(cam.dist+e.deltaY*.01,4.5,18);e.preventDefault();},{passive:false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 // touch controls
 const coarse=matchMedia('(pointer: coarse)').matches;
@@ -1319,27 +1761,114 @@ function showDialog(name,text,opts){
 }
 function closeDialog(){$('dlg').hidden=true;if(mode==='dialog')mode='play';}
 let nearNPC=null;
-function interact(){if(mode==='play'&&nearNPC){nearNPC.act();}}
+/* ---------------- equipment screen (also the traders' shop) ---------------- */
+const EQ=[['weapon','Waffe'],['helm','Helm'],['chest','Brustpanzer'],['boots','Stiefel'],['ring1','Ring'],['ring2','Ring'],['amulet','Amulett']];
+const SLOTN={weapon:'Waffe',helm:'Helm',chest:'Brustpanzer',boots:'Stiefel',ring:'Ring',amulet:'Amulett'};
+const ICONS={weapon:'<path d="M19.5 2.5h2v2L10 16l-2-2z"/><path d="M5.2 12.8l6 6-1.4 1.4-1.6-1.6-3 3-1.4-1.4 3-3-1.6-1.6z"/>',
+  helm:'<path d="M3.5 16a8.5 8.5 0 0117 0v2.5h-17z"/><path d="M11 15h2v6.5h-2z"/>',
+  chest:'<path d="M7 3l5 2 5-2 4.5 3.5-2.2 5.2H17V21H7v-9.3H4.7L2.5 6.5z"/>',
+  boots:'<path d="M6.5 2.5h7v10.5l6.5 3.2v4.8H4.5v-4.5h2z"/>',
+  ring:'<circle cx="12" cy="14.5" r="5.8" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M8.8 6.2L12 2l3.2 4.2L12 8.8z"/>',
+  amulet:'<path d="M5 2c.6 6.2 3.3 9 7 9s6.4-2.8 7-9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.5l5 5.5-5 6-5-6z"/>',
+  cake:'<path d="M4 11h16v8.5a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19.5z"/><path d="M5 11c0-4 14-4 14 0z"/>'};
+const STATN=[['atk','Angriff',''],['def','Rüstung',''],['hp','Leben',''],['spd','Tempo',' %'],['crit','Krit',' %'],['regen','Heilung','/s']];
+const statText=it=>STATN.filter(([k])=>it[k]).map(([k,n,u])=>n+' +'+it[k]+u).join(' · ')||'Keine Werte';
+let gearFrom=null,gearShop=null,gearNote='';
+function openGear(shopKey){
+  if(mode!=='play'&&mode!=='sail')return;
+  gearFrom=mode;mode='gear';gearShop=shopKey||null;gearNote='';
+  $('prompt').hidden=true;renderGear();$('gear').hidden=false;$('gear').querySelector('.invbox').scrollTop=0;$('bGearClose').focus();
+}
+function closeGear(){$('gear').hidden=true;if(mode==='gear')mode=gearFrom||'play';gearShop=null;canvas.focus();}
+function gearRow(slot,it,label,btns,extra){
+  const row=document.createElement('div');row.className='item'+(it?'':' empty');
+  const ic=document.createElement('div');ic.className='ic';ic.style.color=it?it.c:'#6b5a44';ic.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+ICONS[slot]+'</svg>';row.appendChild(ic);
+  const tx=document.createElement('div');tx.className='tx';
+  const sl=document.createElement('span');sl.className='sl';sl.textContent=label;const b=document.createElement('b');b.textContent=it?it.name:'leer';tx.append(sl,b);
+  if(it){const st=document.createElement('small');st.className='st';st.textContent=it.st||statText(it);tx.appendChild(st);}
+  for(const x of extra||[])if(x)tx.appendChild(x);
+  row.appendChild(tx);
+  if(btns&&btns.length){const bt=document.createElement('div');bt.className='bt';
+    for(const [t,f,off] of btns){const bb=document.createElement('button');bb.type='button';bb.textContent=t;if(off)bb.disabled=true;else bb.addEventListener('click',()=>{ac();f();renderGear();});bt.appendChild(bb);}
+    row.appendChild(bt);}
+  return row;
+}
+const small=(t,cls)=>{const s=document.createElement('small');if(cls)s.className=cls;s.textContent=t;return s;};
+// how an item compares with what it would replace
+function compareNode(it){
+  const sl=it.slot==='ring'?(P.gear.ring1&&P.gear.ring2?'ring1':null):it.slot,cur=sl?ITEMS[P.gear[sl]]:null;
+  if(!cur)return small(it.slot==='ring'&&!sl?'Freier Ringplatz':'Platz ist frei','up');
+  if(cur===it)return null;
+  const s=document.createElement('small');s.append('Statt '+cur.name+': ');let any=false;
+  for(const [k,n,u] of STATN){const d=(it[k]||0)-(cur[k]||0);if(!d)continue;if(any)s.append(', ');any=true;const sp=document.createElement('span');sp.className=d>0?'up':'dn';sp.textContent=n+' '+(d>0?'+':'')+d+u;s.appendChild(sp);}
+  if(!any)s.append('gleich gut');return s;
+}
+function gearHead(t){const h=document.createElement('h3');h.textContent=t;return h;}
+function renderGear(){
+  const tr=gearShop&&TRADERS[gearShop],L=$('gearL'),R=$('gearR');L.textContent='';R.textContent='';
+  $('gearT').textContent=tr?tr.name:'Ausrüstung';$('gearCoins').textContent=P.coins;
+  const sub=$('gearSub');sub.textContent=gearNote||(tr?'Kaufe neue Ausrüstung oder verkaufe, was du nicht mehr brauchst. Händler zahlen die Hälfte des Preises.':'Lege Waffen und Rüstung an. Neue Ausrüstung gibt es bei den Händlern auf jeder Insel.');sub.classList.toggle('note',!!gearNote);
+  const st=$('gearStats');st.textContent='';
+  for(const [k,v] of [['Angriff',playerDmg()],['Rüstung',gearStat('def')],['Leben',maxHP()],['Tempo','+'+gearStat('spd')+' %'],['Krit',(12+gearStat('crit'))+' %'],['Heilung',gearStat('regen')+'/s']]){
+    const s=document.createElement('span');s.append(k+' ');const b=document.createElement('b');b.textContent=v;s.appendChild(b);st.appendChild(s);}
+  const cake={name:'Honigkuchen',c:'#e2a53a',st:'Leben +60 · Essen mit R'};
+  const bagRows=(box,sell)=>{
+    if(!P.bag.length)box.appendChild(Object.assign(document.createElement('div'),{className:'empty-note',textContent:'Der Rucksack ist leer. Abgelegte und gekaufte Ausrüstung landet hier.'}));
+    for(const id of P.bag){const it=ITEMS[id],btns=[['Anlegen',()=>{equip(id);gearNote=it.name+' angelegt.';}]];
+      if(sell)btns.push(['Verkaufen · '+sellPrice(id),()=>{P.bag.splice(P.bag.indexOf(id),1);P.coins+=sellPrice(id);sfx('coin');gearNote=it.name+' verkauft für '+sellPrice(id)+' Silber.';save();}]);
+      box.appendChild(gearRow(it.slot,it,SLOTN[it.slot],btns,[compareNode(it)]));}
+  };
+  if(tr){
+    $('gearLT').textContent='Waren';$('gearRT').textContent='Dein Rucksack';
+    L.appendChild(gearRow('cake',cake,'Proviant · du hast '+P.cakes,[['Kaufen · 3',()=>{P.coins-=3;P.cakes++;sfx('coin');gearNote='Ein Honigkuchen mehr im Beutel.';save();},P.coins<3]]));
+    for(const id of tr.wares){const it=ITEMS[id],own=owns(id);
+      L.appendChild(gearRow(it.slot,it,SLOTN[it.slot]+' · '+it.price+' Silber',[own?['Im Besitz',null,true]:['Kaufen · '+it.price,()=>buy(id),P.coins<it.price]],[small(it.d),own?null:compareNode(it)]));}
+    bagRows(R,true);
+    R.appendChild(gearHead('Angelegt'));
+    for(const [sk,label] of EQ){const it=ITEMS[P.gear[sk]];if(it)R.appendChild(gearRow(sk.replace(/\d/,''),it,label,sk!=='weapon'?[['Ablegen',()=>{unequip(sk);gearNote=it.name+' liegt jetzt im Rucksack.';}]]:null));}
+  }else{
+    $('gearLT').textContent='Angelegt';$('gearRT').textContent='Rucksack';
+    for(const [sk,label] of EQ){const it=ITEMS[P.gear[sk]];L.appendChild(gearRow(sk.replace(/\d/,''),it,label,it&&sk!=='weapon'?[['Ablegen',()=>{unequip(sk);gearNote=it.name+' liegt jetzt im Rucksack.';}]]:null));}
+    R.appendChild(gearRow('cake',cake,'Proviant · '+P.cakes+' Stück',[['Essen',()=>{const m=mode;mode='play';eat();mode=m;gearNote='Mmh, Honigkuchen.';},P.cakes<=0||P.hp>=maxHP()]]));
+    bagRows(R,false);
+  }
+  setText('coins',String(P.coins));setText('cakes',String(P.cakes));
+}
+function buy(id){const it=ITEMS[id];if(P.coins<it.price||owns(id))return;P.coins-=it.price;P.bag.push(id);
+  const free=it.slot==='ring'?(!P.gear.ring1||!P.gear.ring2):!P.gear[it.slot];if(free)equip(id);
+  sfx('coin');gearNote='Gekauft: '+it.name+'. '+(free?'Eira hat es gleich angelegt.':'Es liegt jetzt im Rucksack.');save();}
+$('bGear').addEventListener('click',()=>{ac();openGear();});
+$('bGearClose').addEventListener('click',closeGear);
+function interact(){if(mode==='sail'){if(SAIL.near&&!SAIL.anim)dockAt(SAIL.near);return;}if(mode==='play'&&nearNPC){nearNPC.act();}}
 
 /* ---------------- save / load ---------------- */
 const SAVE_KEY='fjordheim-saga-v1';
 function snapshot(){
-  return {v:1,P:{x:+P.pos.x.toFixed(2),z:+P.pos.z.toFixed(2),hp:Math.round(P.hp),maxHp:P.maxHp,lvl:P.lvl,xp:P.xp,coins:P.coins,cakes:P.cakes,sword:P.sword,rune:P.rune,face:+P.face.toFixed(2)},
-    Q:JSON.parse(JSON.stringify(Q)),coins:coinMeshes.filter(c=>c.taken).map(c=>c.id),logs:logItems.filter(l=>l.taken).map(l=>l.id),launched,time:Math.round(playTime),won,at:Date.now()};
+  let x=P.pos.x,z=P.pos.z,face=P.face,at=shipAt;
+  if(SAIL.on){const [d]=nearestDock(ship.position.x,ship.position.z);x=d.px;z=d.pz;face=d.pf;at=d.id;} // saved at sea: resume at the nearest pier
+  return {v:1,P:{x:+x.toFixed(2),z:+z.toFixed(2),hp:Math.round(P.hp),maxHp:P.maxHp,lvl:P.lvl,xp:P.xp,coins:P.coins,cakes:P.cakes,gear:Object.assign({},P.gear),bag:P.bag.slice(),rune:P.rune,face:+face.toFixed(2)},
+    Q:JSON.parse(JSON.stringify(Q)),coins:coinMeshes.filter(c=>c.taken).map(c=>c.id),logs:logItems.filter(l=>l.taken).map(l=>l.id),launched,ship:at,time:Math.round(playTime),won,at:Date.now()};
 }
 function save(){if(mode==='title'||mode==='loading')return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));}catch(e){}}
 try{window.claude?.hot?.snapshot?.(()=>mode==='title'||mode==='loading'?null:snapshot());}catch(e){}
 function applyState(s){
   Object.assign(P,{hp:s.P.hp,maxHp:s.P.maxHp,lvl:s.P.lvl,xp:s.P.xp,coins:s.P.coins,cakes:s.P.cakes,rune:!!s.P.rune,face:s.P.face||0});
-  setSword(s.P.sword||'wood');P.pos.set(s.P.x,groundH(s.P.x,s.P.z),s.P.z);if(P.hp<=0)P.hp=P.maxHp;
-  Q=Object.assign(Q,s.Q);playTime=s.time||0;won=!!s.won;
+  const g=defaultGear();
+  if(s.P.gear){for(const k in g){const id=s.P.gear[k];g[k]=id&&ITEMS[id]?id:null;}}else if(s.P.sword==='iron')g.weapon='eisenschwert'; // saves from before the inventory
+  if(!g.weapon)g.weapon='holzschwert';
+  P.gear=g;P.bag=(s.P.bag||[]).filter((id,i,a)=>ITEMS[id]&&a.indexOf(id)===i&&!Object.values(g).includes(id));dressPlayer();
+  P.pos.set(s.P.x,walkH(s.P.x,s.P.z),s.P.z);if(P.hp<=0)P.hp=maxHP();P.hp=Math.min(P.hp,maxHP());
+  Q=Object.assign(Q,s.Q);Q.sea=Object.assign({v:[],c:[],b:[]},Q.sea);playTime=s.time||0;won=!!s.won;
   for(const c of coinMeshes)if((s.coins||[]).includes(c.id)){c.taken=true;c.g.visible=false;}
   if(Q.mud.s===2)spawnLogs(s.logs||[]);
   if(Q.mud.s===3)spawnLogs([0,1,2]);
-  if(s.launched||Q.mud.s>=4){launched=true;Q.mud.s=4;removeShipSolids();ship.position.set(SHIP_FLOAT.x,SHIP_Y,SHIP_FLOAT.z);ship.rotation.set(0,0,0);
+  if(s.launched||Q.mud.s>=4){launched=true;Q.mud.s=4;removeShipSolids();placeShipAt(s.ship||'fjordheim');
     for(const key of ['torvald','knut','sten']){const n=npcs[key];n.pose='cheer';n.pos.z=Math.min(n.pos.z+4,shoreZ-3);n.pos.y=groundH(n.pos.x,n.pos.z);addSolid(n.pos.x,n.pos.z,.6,'cheer');n.face0=Math.PI;}}
   if(Q.riddle.s>=2)runeGlow.color.set('#8ff0ff');
   if(Q.raid.s===1){Q.raid.k=0;Q.raid.boss=false;spawnRaiders();}
+  for(const c of CHESTS)if(Q.sea.c.includes(c.id)){c.open=true;c.lid.rotation.x=-1.9;}
+  for(const e of enemies)if(e.d.boss&&Q.sea.b.includes(e.type))removeEnemy(e);
+  enemies=enemies.filter(e=>!e.gone);
 }
 function loadSaved(hot){
   if(hot&&hot.v===1)return hot;
@@ -1362,29 +1891,32 @@ function describe(s){
   let when='';if(s.at){const d=new Date(s.at);when=' · '+d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
   return 'Stufe '+s.P.lvl+' · '+questSummary(s)+' · '+Math.max(1,Math.round((s.time||0)/60))+' Min. gespielt'+when;}
 function resetWorld(){
-  Q={mud:{s:0,logs:0},wolves:{s:0,k:0},riddle:{s:0,step:0},raid:{s:0,k:0,boss:false}};
+  Q={mud:{s:0,logs:0},wolves:{s:0,k:0},riddle:{s:0,step:0},raid:{s:0,k:0,boss:false},sea:{v:[],c:[],b:[]}};
   launched=false;won=false;playTime=0;
-  Object.assign(P,{hp:100,maxHp:100,lvl:1,xp:0,coins:0,cakes:1,rune:false,atkCd:0,swing:0,ideaCd:0,alive:true,lastHurt:-99});setSword('wood');
+  Object.assign(P,{hp:100,maxHp:100,lvl:1,xp:0,coins:0,cakes:1,rune:false,atkCd:0,swing:0,ideaCd:0,alive:true,lastHurt:-99});
+  P.gear=defaultGear();P.bag=[];dressPlayer();
+  SAIL.on=false;SAIL.anim=null;SAIL.spd=0;SAIL.turn=0;shipAt='fjordheim';shipNPC.pos.set(0,-50,0);
+  for(const c of CHESTS){c.open=false;c.lid.rotation.x=0;}
   for(const c of coinMeshes){c.taken=false;c.g.visible=true;}
   for(const l of logItems)scene.remove(l.g);logItems=[];
   for(const r of rollers)scene.remove(r);rollers=[];
   removeShipSolids();for(let i=solids.length-1;i>=0;i--)if(solids[i].tag==='cheer')solids.splice(i,1);
-  placeStuckShip();
+  placeStuckShip();stowOars(false);
   for(const [key,x,dz] of PUSHERS){const n=npcs[key];n.pose='push';n.pos.set(x,0,SHIP_STUCK.z+dz);n.pos.y=groundH(n.pos.x,n.pos.z);n.face0=0;n.h.body.position.y=0;}
   runeGlow.color.set('#3fa9d8');
-  for(const e of enemies){scene.remove(e.m.g);e.bar.remove();}enemies=[];respawns=[];spawnWolves();
+  for(const e of enemies){scene.remove(e.m.g);e.bar.remove();}enemies=[];respawns=[];spawnWolves();spawnIslandEnemies();
   for(const f of fxList)f.el.remove();fxList.length=0;
 }
 let menuFrom=null;
 function openMenu(){
-  if(mode==='play')menuFrom='play';else if(mode==='title')menuFrom='title';else return;
-  if(menuFrom==='play')mode='menu';
+  if(mode==='play'||mode==='sail')menuFrom=mode;else if(mode==='title')menuFrom='title';else return;
+  if(menuFrom!=='title')mode='menu';
   $('prompt').hidden=true;renderMenu();$('menu').hidden=false;$('bResume').focus();
 }
-function closeMenu(){$('menu').hidden=true;if(menuFrom==='play'&&mode==='menu')mode='play';menuFrom=null;if(mode==='title')$('bNew').focus();else canvas.focus();}
+function closeMenu(){$('menu').hidden=true;if((menuFrom==='play'||menuFrom==='sail')&&mode==='menu')mode=menuFrom;menuFrom=null;if(mode==='title')$('bNew').focus();else canvas.focus();}
 function armed(b,label,f){b.addEventListener('click',()=>{if(b.dataset.armed){f();return;}b.dataset.armed='1';b.textContent=label;b.classList.add('warn');});}
 function renderMenu(){
-  const inGame=menuFrom==='play',box=$('slots');box.textContent='';
+  const inGame=menuFrom==='play'||menuFrom==='sail',box=$('slots');box.textContent='';
   $('bResume').textContent=inGame?'Weiterspielen':'Zurück';
   $('bSound').textContent='Ton: '+(muted?'aus':'an');
   $('menuP').textContent=inGame?'Fjordheim speichert alle paar Sekunden von selbst. In den drei Speicherplätzen kannst du zusätzliche Spielstände ablegen und später dorthin zurückkehren.':'Wähle einen Spielstand zum Weiterspielen.';
@@ -1411,7 +1943,7 @@ function loadState(st){
   if(menuFrom==='title'){$('menu').hidden=true;menuFrom=null;begin(st);toast('Spiel geladen',describe(st));return;}
   resetWorld();applyState(st);
   cam.yaw=P.face+Math.PI;camera.position.set(P.pos.x+Math.sin(cam.yaw)*9,P.pos.y+5,P.pos.z+Math.cos(cam.yaw)*9);
-  closeMenu();save();sfx('quest');toast('Spiel geladen',describe(st));
+  menuFrom='play';closeMenu();save();sfx('quest');toast('Spiel geladen',describe(st));
 }
 $('bMenu').addEventListener('click',()=>{ac();openMenu();});
 $('bLoad').addEventListener('click',openMenu);
@@ -1437,6 +1969,11 @@ function questEntries(){
   if(Q.riddle.s===2)L.push(['Die Rätsel des Runensteins','Kehre zu Gunnhild in ihre Hütte zurück',npcs.gunnhild.pos]);
   if(Q.raid.s===1)L.push(['Die grauen Segel',Q.raid.k>=3?'Besiege Grimkel Eisenbart':`Besiege die Plünderer (${Q.raid.k}/3) und Grimkel`,CAMP]);
   if(Q.raid.s===2)L.push(['Die grauen Segel','Kehre zu Häuptling Bjarke zurück',npcs.chief.pos]);
+  if(launched){const nv=ISLANDS.filter(I=>!Q.sea.v.includes(I.id));
+    if(nv.length){let b=nv[0];for(const I of nv)if(Math.hypot(I.x-P.pos.x,I.z-P.pos.z)<Math.hypot(b.x-P.pos.x,b.z-P.pos.z))b=I;
+      L.push(['Die Inseln im Fjord',SAIL.on?`Segle nach ${b.name} (${3-nv.length}/3 besucht)`:`Geh am Steg an Bord und segle zu den Inseln (${3-nv.length}/3)`,{x:b.dock.bx,z:b.dock.bz}]);}
+    const I=isleOf(P.pos.x,P.pos.z);
+    if(Q.sea.v.length&&Q.sea.c.length<3)L.push(['Schätze der Inseln',`Öffne die Schatztruhen (${Q.sea.c.length}/3)`,I&&!Q.sea.c.includes(I.id)?I.chest:null]);}
   if(!L.length){
     if(won)L.push(['Freies Erkunden','Die Saga ist vollendet. Erkunde die Insel, jage Wölfe und sammle Silber.',null]);
     else L.push(['Hilf den Dorfbewohnern','Suche Dorfbewohner mit einem goldenen ! über dem Kopf',null]);
@@ -1445,37 +1982,55 @@ function questEntries(){
 }
 function updateHUD(){
   setText('lvl','Eira · Stufe '+P.lvl);
-  setWidth('hpf',P.hp/P.maxHp);setText('hpt',Math.ceil(P.hp)+' / '+P.maxHp);
+  const mh=maxHP();setWidth('hpf',P.hp/mh);setText('hpt',Math.ceil(P.hp)+' / '+mh);
   setWidth('xpf',P.xp/xpNeed());setText('xpt',P.xp+' / '+xpNeed()+' EP');
   setText('coins',String(P.coins));setText('cakes',String(P.cakes));
   const it=!P.rune?'keine Idee':P.ideaCd>0?Math.ceil(P.ideaCd)+'s':'bereit';setText('ideaT',it);
   const off=!P.rune||P.ideaCd>0;if(hudCache.ideaOff!==off){hudCache.ideaOff=off;$('ideaBox').classList.toggle('off',off);}
+  setText('bTalk',SAIL.on?'Anlegen':'Reden');
   const qs=questEntries();const key=qs.map(q=>q[0]+q[1]).join('|');
   if(hudCache.q!==key){hudCache.q=key;const box=$('qlist');box.textContent='';
     for(const [n,o] of qs){const d=document.createElement('div');d.className='q';const b=document.createElement('b');b.textContent=n;const s=document.createElement('span');s.textContent=o;d.append(b,s);box.appendChild(d);}}
   return qs;
 }
-// minimap
-const mm=$('mm'),mctx=mm.getContext('2d'),MW=160,MR=95;
-const mmBase=document.createElement('canvas');mmBase.width=mmBase.height=MW;
+// minimap: one map of the whole fjord, drawn around Eira (zoomed out while sailing)
+const mm=$('mm'),mctx=mm.getContext('2d'),MW=160,WB=400,WR=250;let MR=95;
+const mmBase=document.createElement('canvas');mmBase.width=mmBase.height=WB;
 {
-  const x=mmBase.getContext('2d'),img=x.createImageData(MW,MW);
-  for(let j=0;j<MW;j++)for(let i=0;i<MW;i++){const wx=i/MW*MR*2-MR,wz=j/MW*MR*2-MR,h=groundH(wx,wz);let c;
-    if(h<-1.5)c=[31,90,122];else if(h<0)c=[48,126,160];else if(h<1)c=[220,200,145];else if(h>9)c=[150,146,132];else{const k=clamp((h-1)/8,0,1);c=[96-k*20,150-k*20,66-k*10];}
-    if(Math.hypot(wx-VILLAGE.x,wz-VILLAGE.z)<14&&h>0)c=[150,120,80];
-    const o=(j*MW+i)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255;}
+  const x=mmBase.getContext('2d'),img=x.createImageData(WB,WB);
+  for(let j=0;j<WB;j++)for(let i=0;i<WB;i++){const wx=i/WB*WR*2-WR,wz=j/WB*WR*2-WR,h=groundH(wx,wz);let c;
+    if(h<-4)c=[26,78,108];else if(h<-1.5)c=[31,90,122];else if(h<0)c=[48,126,160];
+    else{const I=h<1?null:isleOf(wx,wz),b=I&&I.biome;
+      if(h<1)c=[220,200,145];else if(b==='snow')c=h>9?[170,178,190]:[232,238,243];else if(h>9)c=[150,146,132];
+      else{const k=clamp((h-1)/8,0,1);c=b==='sand'?[160-k*30,178-k*25,92-k*10]:b==='rock'?[100-k*10,124-k*20,72-k*10]:[96-k*20,150-k*20,66-k*10];}}
+    if(h>0&&(Math.hypot(wx-VILLAGE.x,wz-VILLAGE.z)<14||ISLANDS.some(I=>Math.hypot(wx-I.yard.x,wz-I.yard.z)<7)))c=[150,120,80];
+    if(onPier(wx,wz,0)||(wx>PIER.x0&&wx<PIER.x1&&wz>PIER.z0&&wz<PIER.z1))c=[120,84,50];
+    const o=(j*WB+i)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255;}
   x.putImageData(img,0,0);
 }
-const toMap=(x,z)=>[(x+MR)/(MR*2)*MW,(z+MR)/(MR*2)*MW];
+let mmC={x:0,z:0};
+const toMap=(x,z)=>[(x-mmC.x)/(MR*2)*MW+MW/2,(z-mmC.z)/(MR*2)*MW+MW/2];
+const onMap=([x,y],m=0)=>x>=m&&y>=m&&x<=MW-m&&y<=MW-m;
+function edgeArrow(x,y,col){const cx=MW/2,cy=MW/2,a=Math.atan2(y-cy,x-cx),r=MW/2-7,k=Math.min(Math.abs(r/Math.cos(a)),Math.abs(r/Math.sin(a)));
+  mctx.save();mctx.translate(cx+Math.cos(a)*k,cy+Math.sin(a)*k);mctx.rotate(a);mctx.fillStyle=col;mctx.strokeStyle='#000';mctx.lineWidth=1.2;
+  mctx.beginPath();mctx.moveTo(6,0);mctx.lineTo(-4,-5);mctx.lineTo(-4,5);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();}
 function drawMinimap(qs,t){
-  mctx.drawImage(mmBase,0,0);
-  for(const e of enemies){if(e.dead)continue;const [x,y]=toMap(e.m.g.position.x,e.m.g.position.z);mctx.fillStyle=e.type==='boss'?'#ff3b2f':'#e0483a';mctx.fillRect(x-2,y-2,4,4);}
+  const R=SAIL.on?200:95;MR=lerp(MR,R,.12);const ce=SAIL.on?ship.position:P.pos;mmC={x:ce.x,z:ce.z};
+  const s=WB/(WR*2),sx=(ce.x-MR+WR)*s,sy=(ce.z-MR+WR)*s;
+  mctx.fillStyle='#1a4e6c';mctx.fillRect(0,0,MW,MW);mctx.drawImage(mmBase,sx,sy,MR*2*s,MR*2*s,0,0,MW,MW);
+  for(const e of enemies){if(e.dead)continue;const p=toMap(e.m.g.position.x,e.m.g.position.z);if(!onMap(p))continue;const z=e.d.boss||e.type==='boss'?3:2;mctx.fillStyle=e.d.boss||e.type==='boss'?'#ff3b2f':'#e0483a';mctx.fillRect(p[0]-z,p[1]-z,z*2,z*2);}
   for(const n of npcList){if(n.static)continue;const [x,y]=toMap(n.pos.x,n.pos.z);mctx.fillStyle='#fff';mctx.fillRect(x-1.5,y-1.5,3,3);}
+  if(SAIL.on||MR>120){mctx.font='bold 11px sans-serif';mctx.textAlign='center';mctx.lineWidth=3;mctx.strokeStyle='rgba(0,0,0,.6)';mctx.fillStyle='#fff';
+    for(const L of ISLE_LABELS){const p=toMap(L.x,L.z-14);if(!onMap(p,10))continue;mctx.strokeText(L.name,p[0],p[1]);mctx.fillText(L.name,p[0],p[1]);}}
+  if(launched){for(const d of DOCKS){const p=toMap(d.px,d.pz);if(!onMap(p,2))continue;mctx.fillStyle=SAIL.near===d?'#ffe066':'#c9a36a';mctx.beginPath();mctx.arc(p[0],p[1],SAIL.near===d?3.5:2.5,0,6.3);mctx.fill();}}
   const pulse=4+Math.sin(t*5)*1.5;
-  for(const q of qs){if(!q[2])continue;const [x,y]=toMap(q[2].x,q[2].z);mctx.strokeStyle='#f3c24f';mctx.lineWidth=2.5;mctx.beginPath();mctx.arc(x,y,pulse+2,0,6.3);mctx.stroke();}
+  for(const q of qs){if(!q[2])continue;const p=toMap(q[2].x,q[2].z);if(!onMap(p,4)){edgeArrow(p[0],p[1],'#f3c24f');continue;}mctx.strokeStyle='#f3c24f';mctx.lineWidth=2.5;mctx.beginPath();mctx.arc(p[0],p[1],pulse+2,0,6.3);mctx.stroke();}
   for(const n of npcList){const m=n.marker();if(!m)continue;const [x,y]=toMap(n.pos.x,n.pos.z);mctx.fillStyle='#f3c24f';mctx.font='bold 14px sans-serif';mctx.textAlign='center';mctx.fillText(m,x,y-3);}
-  const [px,py]=toMap(P.pos.x,P.pos.z);mctx.save();mctx.translate(px,py);mctx.rotate(-P.face);
-  mctx.fillStyle='#fff';mctx.strokeStyle='#000';mctx.lineWidth=1.5;mctx.beginPath();mctx.moveTo(0,7);mctx.lineTo(-5,-5);mctx.lineTo(5,-5);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();
+  if(launched&&!SAIL.on){const p=toMap(ship.position.x,ship.position.z);if(onMap(p)){mctx.save();mctx.translate(p[0],p[1]);mctx.rotate(-ship.rotation.y);mctx.fillStyle='#8a5a32';mctx.fillRect(-1.5,-4.5,3,9);mctx.restore();}}
+  const [px,py]=toMap(ce.x,ce.z);mctx.save();mctx.translate(px,py);mctx.rotate(-(SAIL.on?SAIL.head:P.face));
+  mctx.fillStyle='#fff';mctx.strokeStyle='#000';mctx.lineWidth=1.5;mctx.beginPath();
+  if(SAIL.on){mctx.moveTo(0,9);mctx.quadraticCurveTo(5,1,3.5,-7);mctx.lineTo(-3.5,-7);mctx.quadraticCurveTo(-5,1,0,9);}else{mctx.moveTo(0,7);mctx.lineTo(-5,-5);mctx.lineTo(5,-5);}
+  mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();
 }
 
 /* ---------------- projections ---------------- */
@@ -1491,9 +2046,9 @@ function updatePlayer(dt){
   f+=joy.y;r+=joy.x;const l=Math.hypot(f,r);if(l>1){f/=l;r/=l;}
   const sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
   const mx=-sy*f+cy*r,mz=-cy*f-sy*r,amt=Math.hypot(mx,mz);
-  let speed=(keys.ShiftLeft||keys.ShiftRight?9.5:6.2)*(P.alive?1:0);
+  let speed=(keys.ShiftLeft||keys.ShiftRight?9.5:6.2)*(P.alive?1:0)*(1+gearStat('spd')/100);
   if(amt>.05&&mode==='play'){P.face=angLerp(P.face,Math.atan2(mx,mz),1-Math.exp(-12*dt));moveEntity(P.pos,mx*speed*dt,mz*speed*dt,.4);P.ph+=dt*speed*1.9*Math.min(1,amt);}
-  P.pos.x=clamp(P.pos.x,-100,100);P.pos.z=clamp(P.pos.z,-100,100);P.pos.y=walkH(P.pos.x,P.pos.z);
+  P.pos.y=walkH(P.pos.x,P.pos.z);
   P.dustT=(P.dustT||0)-dt;if(amt>.05&&mode==='play'&&P.dustT<=0){P.dustT=speed>7?.07:.15;if(P.pos.y>.15)fxDust(P.pos.x,P.pos.y,P.pos.z,1);else fxSplash(P.pos.x,.05,P.pos.z,2);}
   P.hurtT=Math.max(0,(P.hurtT||0)-dt);P.m.mat.emissive.setRGB(P.hurtT*2.4,0,0);
   P.m.g.rotation.y=P.face;
@@ -1503,16 +2058,21 @@ function updatePlayer(dt){
   else P.m.armR.rotation.x=lerp(P.m.armR.rotation.x,Math.sin(P.ph)*.6*a,.25);
   P.atkCd-=dt;if(P.ideaCd>0)P.ideaCd=Math.max(0,P.ideaCd-dt);
   // regenerate near the village fire
-  if(P.alive&&Math.hypot(P.pos.x-VILLAGE.x,P.pos.z-VILLAGE.z)<26&&playTime-P.lastHurt>3)P.hp=Math.min(P.maxHp,P.hp+8*dt);
+  const mh=maxHP();
+  if(P.alive&&playTime-P.lastHurt>3&&REST.some(r=>Math.hypot(P.pos.x-r.x,P.pos.z-r.z)<r.r))P.hp=Math.min(mh,P.hp+8*dt);
+  if(P.alive&&mode==='play'&&gearStat('regen'))P.hp=Math.min(mh,P.hp+gearStat('regen')*dt);
+  if(P.glow&&P.m.wpn&&Math.random()<dt*6){P.m.wpn.updateMatrixWorld();const q=tmpV.set(0,0,.5+Math.random()*.6).applyMatrix4(P.m.wpn.matrixWorld);fxSparkle(q.x,q.y,q.z,1,COL.frost,.6);}
   // pickups
   for(const c of coinMeshes){if(c.taken)continue;if(Math.hypot(c.g.position.x-P.pos.x,c.g.position.z-P.pos.z)<1.4){c.taken=true;c.g.visible=false;P.coins++;sfx('coin');fxSparkle(c.g.position.x,c.g.position.y,c.g.position.z,14,COL.coin,2.5);floatText(c.g.position.x,c.g.position.y+.6,c.g.position.z,'+1 Silber','xp');save();}}
   if(Q.mud.s===2)for(const lg of logItems){if(lg.taken)continue;if(Math.hypot(lg.g.position.x-P.pos.x,lg.g.position.z-P.pos.z)<1.8){lg.taken=true;lg.g.visible=false;Q.mud.logs++;sfx('coin');
     if(Q.mud.logs>=3){Q.mud.s=3;toast('Drei Stämme!','Bring sie zu Torvald am Schiff.');}else toast('Kiefernstamm '+Q.mud.logs+' von 3','Eira schleppt ihn mit. Er ist schwerer, als er aussieht.');save();}}
 }
 function updateCamera(dt){
-  const tx=P.pos.x,ty=P.pos.y+1.3,tz=P.pos.z;
-  const cp=Math.cos(cam.pitch),hx=tx+Math.sin(cam.yaw)*cp*cam.dist,hz=tz+Math.cos(cam.yaw)*cp*cam.dist;
-  let hy=ty+Math.sin(cam.pitch)*cam.dist;hy=Math.max(hy,groundH(hx,hz)+.8,.9);
+  const sail=SAIL.on,tx=sail?ship.position.x:P.pos.x,ty=sail?2.6:P.pos.y+1.3,tz=sail?ship.position.z:P.pos.z,dist=sail?cam.sd:cam.dist;
+  // behind the ship, unless the player has just turned the camera by dragging
+  if(sail&&performance.now()-SAIL.dragT>2500)cam.yaw=angLerp(cam.yaw,SAIL.head+Math.PI,1-Math.exp(-1.6*dt));
+  const cp=Math.cos(cam.pitch),hx=tx+Math.sin(cam.yaw)*cp*dist,hz=tz+Math.cos(cam.yaw)*cp*dist;
+  let hy=ty+Math.sin(cam.pitch)*dist;hy=Math.max(hy,groundH(hx,hz)+.8,.9);
   camera.position.lerp(tmpV.set(hx,hy,hz),1-Math.exp(-14*dt));camera.lookAt(tx,ty,tz);
 }
 function updateNPCs(dt,t){
@@ -1546,17 +2106,22 @@ function updateLabels(qs){
   for(const n of npcList){
     const dp=Math.hypot(P.pos.x-n.pos.x,P.pos.z-n.pos.z),m=mode==='title'?'':n.marker();
     if(n.mk.textContent!==m)n.mk.textContent=m;
-    const show=mode!=='title'&&(dp<15||(m&&dp<45));
+    const off=n.off&&n.off(),show=!off&&mode!=='title'&&!SAIL.on&&(dp<15||(m&&dp<45));
     if(show)place(n.lab,n.pos.x,n.pos.y+n.yOff,n.pos.z);else if(!n.lab.hidden)n.lab.hidden=true;
-    if(mode==='play'&&dp<n.talkR&&dp<bd){bd=dp;best=n;}
+    if(!off&&mode==='play'&&dp<n.talkR&&dp<bd){bd=dp;best=n;}
   }
+  for(const L of ISLE_LABELS){const d=Math.hypot(camera.position.x-L.x,camera.position.z-L.z);
+    if(SAIL.on&&mode!=='title'&&d>45&&d<260)place(L.el,L.x,L.y,L.z);else if(!L.el.hidden)L.el.hidden=true;}
   nearNPC=best;const pr=$('prompt');
-  if(best&&mode==='play'){const txt=(best.static?'Lesen: ':'Reden: ')+best.name;if(hudCache.pr!==txt){hudCache.pr=txt;pr.innerHTML=coarse?'':'<kbd>E</kbd>';pr.append(coarse?'Tippe auf Reden: '+best.name:txt);}pr.hidden=false;}
+  let txt=null;
+  if(best&&mode==='play')txt=best.ptxt||(best.static?'Lesen: ':'Reden: ')+best.name;
+  else if(mode==='sail'&&SAIL.near&&!SAIL.anim)txt='Anlegen: '+SAIL.near.name;
+  if(txt){if(hudCache.pr!==txt){hudCache.pr=txt;pr.innerHTML=coarse?'':'<kbd>E</kbd>';pr.append(coarse?(SAIL.on?'Tippe auf Anlegen: '+SAIL.near.name:'Tippe auf Reden: '+(best.ptxt||best.name)):txt);}pr.hidden=false;}
   else pr.hidden=true;
   for(const e of enemies){
     if(e.dead||mode==='title'){e.bar.hidden=true;continue;}
     const p=e.m.g.position,dp=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);
-    if(dp<24&&(e.hp<e.max||e.state==='chase'||e.type==='boss')){place(e.bar,p.x,p.y+e.barY,p.z);const w=(e.hp/e.max*100).toFixed(0)+'%';if(e.fill.style.width!==w)e.fill.style.width=w;}
+    if(dp<24&&(e.hp<e.max||e.state==='chase'||e.d.title)){place(e.bar,p.x,p.y+e.barY,p.z);const w=(e.hp/e.max*100).toFixed(0)+'%';if(e.fill.style.width!==w)e.fill.style.width=w;}
     else e.bar.hidden=true;
   }
 }
@@ -1575,7 +2140,7 @@ function frame(){
   for(const f of fires){const k=1+Math.sin(t*13+f.ph)*.12+Math.sin(t*7.3+f.ph)*.08;f.f1.scale.set(1,k,1);if(f.f2!==f.f1)f.f2.scale.set(1,2-k,1);if(f.L)f.L.intensity=f.base*k;}
   for(const c of coinMeshes)if(!c.taken){c.g.rotation.y+=dt*2.2;c.g.position.y=groundH(c.g.position.x,c.g.position.z)+.9+Math.sin(t*2+c.id)*.12;}
   for(const l of logItems)if(!l.taken){l.ring.material.opacity=.45+Math.sin(t*4)*.3;}
-  if(launched){ship.position.y=SHIP_Y+Math.sin(t*1.2)*.1;ship.rotation.z=Math.sin(t*.9)*.03;ship.rotation.x=Math.sin(t*.7)*.015;}
+  if(launched&&!SAIL.on){ship.position.y=SHIP_Y+Math.sin(t*1.2)*.1;ship.rotation.z=Math.sin(t*.9)*.03;ship.rotation.x=Math.sin(t*.7)*.015;}
   raiderShip.position.y=SHIP_Y+Math.sin(t*1.1+1)*.1;
   updateNPCs(dt,t);
   if(mode==='title'){
@@ -1583,12 +2148,13 @@ function frame(){
     P.pos.y=groundH(P.pos.x,P.pos.z);animHuman(P.m,0,0);
   }else if(mode==='cut'){updateCut(dt);}
   else{
-    if(mode==='play'){playTime+=dt;saveT+=dt;if(saveT>6){saveT=0;save();}}
-    updatePlayer(dt);
-    if(mode==='play'||mode==='dead'){for(const e of enemies)updateEnemy(e,dt,t);enemies=enemies.filter(e=>!e.gone);
+    if(mode==='play'||mode==='sail'){playTime+=dt;saveT+=dt;if(saveT>6){saveT=0;save();}}
+    if(SAIL.on)updateSail(dt,t);else updatePlayer(dt);
+    for(const c of CHESTS)if(c.open&&c.lid.rotation.x>-1.9)c.lid.rotation.x=Math.max(-1.9,c.lid.rotation.x-dt*3);
+    if(mode==='play'||mode==='dead'||mode==='sail'){for(const e of enemies)updateEnemy(e,dt,t);enemies=enemies.filter(e=>!e.gone);
       for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){const a=enemies[i],b=enemies[j];if(a.dead||b.dead)continue;const pa=a.m.g.position,pb=b.m.g.position,dx=pa.x-pb.x,dz=pa.z-pb.z,d=Math.hypot(dx,dz),rr=a.d.r+b.d.r;
         if(d<rr&&d>1e-4){const k=(rr-d)/d*.5;pa.x+=dx*k;pa.z+=dz*k;pb.x-=dx*k;pb.z-=dz*k;}}
-      for(let i=respawns.length-1;i>=0;i--){respawns[i].t-=dt;if(respawns[i].t<=0&&Math.hypot(P.pos.x-respawns[i].x,P.pos.z-respawns[i].z)>20){spawnEnemy('wolf',respawns[i].x,respawns[i].z);respawns.splice(i,1);}}}
+      for(let i=respawns.length-1;i>=0;i--){respawns[i].t-=dt;if(respawns[i].t<=0&&Math.hypot(P.pos.x-respawns[i].x,P.pos.z-respawns[i].z)>20){spawnEnemy(respawns[i].type||'wolf',respawns[i].x,respawns[i].z);respawns.splice(i,1);}}}
     updateCamera(dt);
   }
   sun.position.copy(P.pos).add(SUN_OFF);sun.target.position.set(P.pos.x,P.pos.y,P.pos.z);
@@ -1609,7 +2175,7 @@ function begin(state){
   camera.position.set(P.pos.x+Math.sin(cam.yaw)*9,P.pos.y+5,P.pos.z+Math.cos(cam.yaw)*9);
 }
 function start(hotData){
-  spawnWolves();
+  spawnWolves();spawnIslandEnemies();
   P.pos.set(0,groundH(0,21),21);P.face=Math.PI;
   const saved=loadSaved(hotData);
   $('loading').hidden=true;$('title').hidden=false;mode='title';
@@ -1619,7 +2185,7 @@ function start(hotData){
   if(!coarse)$('bNew').focus();
   frame();
 }
-if(location.hash==='#debug')window.__fj={scene,renderer,cam,raiderShip,shoreX,P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,openMenu,ship,tp:(x,z)=>P.pos.set(x,walkH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
+if(location.hash==='#debug')window.__fj={hit:(e,n)=>damageEnemy(e,n),save,launch:()=>{if(launched)return;launched=true;Q.mud.s=4;removeShipSolids();placeShipAt('fjordheim');},get near(){return nearNPC&&nearNPC.key},ISLANDS,DOCKS,SAIL,ITEMS,TRADERS,CHESTS,board:boardShip,dock:dockAt,openGear,closeGear,giveItem,equip,dressPlayer,get shipAt(){return shipAt},shipTo:(x,z,h)=>{ship.position.x=x;ship.position.z=z;if(h!=null)SAIL.head=h;},scene,renderer,cam,raiderShip,shoreX,P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,openMenu,ship,tp:(x,z)=>P.pos.set(x,walkH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 }
