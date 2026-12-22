@@ -84,6 +84,17 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
 #tbtns{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,64px);gap:10px;pointer-events:auto}
 #tbtns button{width:64px;height:64px;border-radius:50%;padding:0;text-align:center;font-size:14px;background:rgba(90,58,28,.85)}
 #tbtns button.atk{background:rgba(179,65,46,.9)}
+#bMenu{margin-left:auto;pointer-events:auto;min-height:36px;padding:4px 12px;font-size:14px;text-align:center}
+#menu{background:rgba(6,14,20,.6);padding:16px 0}
+.menu{text-align:left;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto}
+.menu h2,.menu>p{text-align:center}
+.slot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid rgba(217,173,87,.3)}
+.slot div{flex:1 1 220px}
+.slot b{display:block;font:400 22px/1.1 "Pirata One",serif;color:var(--gold)}
+.slot small{font-size:14px;color:var(--muted)}
+.slot button{min-width:96px;text-align:center}
+.slot button.warn{background:#b3412e}
+.menu .row{justify-content:center;margin-top:16px}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:400 34px "Pirata One",serif;color:var(--gold);background:var(--sea)}
 @media (max-width:700px){
   #stats{width:180px;padding:8px 10px}#stats h2{font-size:18px}
@@ -111,6 +122,7 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
       <span title="Silver"><i class="ico coin"></i><b id="coins">0</b></span>
       <span title="Honey cakes"><i class="ico cake"></i><b id="cakes">1</b></span>
       <span id="ideaBox" class="off" title="Bright idea"><i class="ico rune"></i><b id="ideaT">no idea yet</b></span>
+      <button id="bMenu" type="button">Menu</button>
     </div>
   </div>
   <div id="right">
@@ -145,6 +157,7 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
     <div class="row">
       <button id="bNew" class="main" type="button">Begin the saga</button>
       <button id="bCont" type="button" hidden>Continue</button>
+      <button id="bLoad" type="button" hidden>Load a save</button>
     </div>
     <div class="keys">
       <span><kbd>W A S D</kbd>move</span>
@@ -155,7 +168,17 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
       <span><kbd>R</kbd>eat a honey cake</span>
       <span><kbd>shift</kbd>run</span>
       <span><kbd>M</kbd>sound on/off</span>
+      <span><kbd>Esc</kbd>menu and saves</span>
     </div>
+  </div>
+</div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="box panel menu">
+    <h2>Game menu</h2>
+    <p id="menuP">Fjordheim saves by itself every few seconds. Use the three slots to keep extra saves you can return to.</p>
+    <div id="slots"></div>
+    <div class="row"><button id="bResume" class="main" type="button">Resume</button><button id="bSound" type="button">Sound: on</button></div>
   </div>
 </div>
 
@@ -804,7 +827,7 @@ function updateCut(dt){
   if(t>5.2){
     mode='play';cut=null;launched=true;removeShipSolids();
     for(const r of rollers)scene.remove(r);rollers=[];
-    for(const key of ['torvald','knut','sten']){const n=npcs[key];n.pose='cheer';n.pos.z=Math.min(n.pos.z,shoreZ-3);n.pos.y=groundH(n.pos.x,n.pos.z);addSolid(n.pos.x,n.pos.z,.6);n.face0=Math.PI;}
+    for(const key of ['torvald','knut','sten']){const n=npcs[key];n.pose='cheer';n.pos.z=Math.min(n.pos.z,shoreZ-3);n.pos.y=groundH(n.pos.x,n.pos.z);addSolid(n.pos.x,n.pos.z,.6,'cheer');n.face0=Math.PI;}
     Q.mud.s=4;P.coins+=5;questDone('Stuck in the mud','The longship floats! Chief Bjarke sends 5 silver.',60);
   }
 }
@@ -816,6 +839,7 @@ const joy={x:0,y:0,id:null};
 addEventListener('keydown',e=>{
   if(e.repeat&&!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return;
   keys[e.code]=true;
+  if(!$('menu').hidden){if(e.code==='Escape'||e.code==='KeyP'){closeMenu();e.preventDefault();}return;}
   if(mode==='dialog'){
     const b=[...$('opts').children];const n=parseInt(e.key,10);
     if(n>=1&&n<=b.length){b[n-1].click();e.preventDefault();}
@@ -829,6 +853,7 @@ addEventListener('keydown',e=>{
   else if(e.code==='KeyQ')brightIdea();
   else if(e.code==='KeyR')eat();
   else if(e.code==='KeyM'){muted=!muted;toast(muted?'Sound off':'Sound on');}
+  else if(e.code==='Escape'||e.code==='KeyP'){openMenu();e.preventDefault();}
   if(e.code.startsWith('Arrow'))e.preventDefault();
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
@@ -871,7 +896,7 @@ function interact(){if(mode==='play'&&nearNPC){nearNPC.act();}}
 const SAVE_KEY='fjordheim-saga-v1';
 function snapshot(){
   return {v:1,P:{x:+P.pos.x.toFixed(2),z:+P.pos.z.toFixed(2),hp:Math.round(P.hp),maxHp:P.maxHp,lvl:P.lvl,xp:P.xp,coins:P.coins,cakes:P.cakes,sword:P.sword,rune:P.rune,face:+P.face.toFixed(2)},
-    Q:JSON.parse(JSON.stringify(Q)),coins:coinMeshes.filter(c=>c.taken).map(c=>c.id),logs:logItems.filter(l=>l.taken).map(l=>l.id),launched,time:Math.round(playTime),won};
+    Q:JSON.parse(JSON.stringify(Q)),coins:coinMeshes.filter(c=>c.taken).map(c=>c.id),logs:logItems.filter(l=>l.taken).map(l=>l.id),launched,time:Math.round(playTime),won,at:Date.now()};
 }
 function save(){if(mode==='title'||mode==='loading')return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));}catch(e){}}
 try{window.claude?.hot?.snapshot?.(()=>mode==='title'||mode==='loading'?null:snapshot());}catch(e){}
@@ -883,7 +908,7 @@ function applyState(s){
   if(Q.mud.s===2)spawnLogs(s.logs||[]);
   if(Q.mud.s===3)spawnLogs([0,1,2]);
   if(s.launched||Q.mud.s>=4){launched=true;Q.mud.s=4;removeShipSolids();ship.position.set(SHIP_FLOAT.x,.05,SHIP_FLOAT.z);ship.rotation.set(0,0,0);
-    for(const key of ['torvald','knut','sten']){const n=npcs[key];n.pose='cheer';n.pos.z=Math.min(n.pos.z+4,shoreZ-3);n.pos.y=groundH(n.pos.x,n.pos.z);n.face0=Math.PI;}}
+    for(const key of ['torvald','knut','sten']){const n=npcs[key];n.pose='cheer';n.pos.z=Math.min(n.pos.z+4,shoreZ-3);n.pos.y=groundH(n.pos.x,n.pos.z);addSolid(n.pos.x,n.pos.z,.6,'cheer');n.face0=Math.PI;}}
   if(Q.riddle.s>=2)runeGlow.color.set('#8ff0ff');
   if(Q.raid.s===1){Q.raid.k=0;Q.raid.boss=false;spawnRaiders();}
 }
@@ -892,6 +917,77 @@ function loadSaved(hot){
   try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.v===1)return s;}catch(e){}
   return null;
 }
+/* ---------------- save slots & menu ---------------- */
+const SLOT_KEY='fjordheim-saga-slots-v1',SLOTS=[1,2,3];
+const PUSHERS=[['torvald',.2,-6.6],['knut',-1.6,-6.2],['sten',1.9,-6.2]];
+function readSlots(){try{const o=JSON.parse(localStorage.getItem(SLOT_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function readAuto(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.v===1?s:null;}catch(e){return null;}}
+function questSummary(s){const q=s.Q||{};
+  if(s.won)return 'Saga complete';
+  if(q.raid&&q.raid.s>=1)return 'The grey sails';
+  if(q.riddle&&(q.riddle.s===1||q.riddle.s===2))return 'The rune stone riddles';
+  if(q.wolves&&(q.wolves.s===1||q.wolves.s===2))return 'Wolves of the pine wood';
+  if(q.mud&&q.mud.s>=1&&q.mud.s<=3)return 'Stuck in the mud';
+  return q.mud&&q.mud.s===4?'Exploring Fjordheim':'Just arrived';}
+function describe(s){
+  let when='';if(s.at){const d=new Date(s.at);when=' · '+d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});}
+  return 'Level '+s.P.lvl+' · '+questSummary(s)+' · '+Math.max(1,Math.round((s.time||0)/60))+' min played'+when;}
+function resetWorld(){
+  Q={mud:{s:0,logs:0},wolves:{s:0,k:0},riddle:{s:0,step:0},raid:{s:0,k:0,boss:false}};
+  launched=false;won=false;playTime=0;
+  Object.assign(P,{hp:100,maxHp:100,lvl:1,xp:0,coins:0,cakes:1,rune:false,atkCd:0,swing:0,ideaCd:0,alive:true,lastHurt:-99});setSword('wood');
+  for(const c of coinMeshes){c.taken=false;c.g.visible=true;}
+  for(const l of logItems)scene.remove(l.g);logItems=[];
+  for(const r of rollers)scene.remove(r);rollers=[];
+  removeShipSolids();for(let i=solids.length-1;i>=0;i--)if(solids[i].tag==='cheer')solids.splice(i,1);
+  placeStuckShip();
+  for(const [key,x,dz] of PUSHERS){const n=npcs[key];n.pose='push';n.pos.set(x,0,SHIP_STUCK.z+dz);n.pos.y=groundH(n.pos.x,n.pos.z);n.face0=0;n.h.body.position.y=0;}
+  runeGlow.color.set('#3fa9d8');
+  for(const e of enemies){scene.remove(e.m.g);e.bar.remove();}enemies=[];respawns=[];spawnWolves();
+  for(const f of fxList)f.el.remove();fxList.length=0;
+}
+let menuFrom=null;
+function openMenu(){
+  if(mode==='play')menuFrom='play';else if(mode==='title')menuFrom='title';else return;
+  if(menuFrom==='play')mode='menu';
+  $('prompt').hidden=true;renderMenu();$('menu').hidden=false;$('bResume').focus();
+}
+function closeMenu(){$('menu').hidden=true;if(menuFrom==='play'&&mode==='menu')mode='play';menuFrom=null;if(mode==='title')$('bNew').focus();else canvas.focus();}
+function armed(b,label,f){b.addEventListener('click',()=>{if(b.dataset.armed){f();return;}b.dataset.armed='1';b.textContent=label;b.classList.add('warn');});}
+function renderMenu(){
+  const inGame=menuFrom==='play',box=$('slots');box.textContent='';
+  $('bResume').textContent=inGame?'Resume':'Back';
+  $('bSound').textContent='Sound: '+(muted?'off':'on');
+  $('menuP').textContent=inGame?'Fjordheim saves by itself every few seconds. Use the three slots to keep extra saves you can return to.':'Pick a save to continue from.';
+  const slots=readSlots();
+  const rows=[['Autosave',readAuto(),null],...SLOTS.map(n=>['Slot '+n,slots[n]&&slots[n].v===1?slots[n]:null,n])];
+  for(const [name,st,n] of rows){
+    const row=document.createElement('div');row.className='slot';
+    const info=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
+    b.textContent=name;sm.textContent=st?describe(st):(n?'Empty':'Nothing saved yet');info.append(b,sm);row.appendChild(info);
+    if(inGame&&n){const sb=document.createElement('button');sb.type='button';sb.textContent='Save here';
+      if(st)armed(sb,'Overwrite?',()=>saveSlot(n));else sb.addEventListener('click',()=>saveSlot(n));row.appendChild(sb);}
+    if(st){const lb=document.createElement('button');lb.type='button';lb.textContent='Load';
+      if(inGame)armed(lb,'Load? Unsaved progress is lost',()=>loadState(st));else lb.addEventListener('click',()=>loadState(st));row.appendChild(lb);}
+    box.appendChild(row);
+  }
+}
+function saveSlot(n){
+  const all=readSlots();all[n]=snapshot();
+  try{localStorage.setItem(SLOT_KEY,JSON.stringify(all));save();sfx('quest');toast('Game saved','Saved in slot '+n+'.');}
+  catch(e){toast('Could not save','This browser is blocking storage for this page.');}
+  renderMenu();
+}
+function loadState(st){
+  if(menuFrom==='title'){$('menu').hidden=true;menuFrom=null;begin(st);toast('Game loaded',describe(st));return;}
+  resetWorld();applyState(st);
+  cam.yaw=P.face+Math.PI;camera.position.set(P.pos.x+Math.sin(cam.yaw)*9,P.pos.y+5,P.pos.z+Math.cos(cam.yaw)*9);
+  closeMenu();save();sfx('quest');toast('Game loaded',describe(st));
+}
+$('bMenu').addEventListener('click',()=>{ac();openMenu();});
+$('bLoad').addEventListener('click',openMenu);
+$('bResume').addEventListener('click',closeMenu);
+$('bSound').addEventListener('click',()=>{muted=!muted;$('bSound').textContent='Sound: '+(muted?'off':'on');});
 function winGame(){Q.raid.s=3;won=true;sfx('level');save();
   $('wLvl').firstChild.textContent=P.lvl;$('wCoin').firstChild.textContent=P.coins;$('wTime').firstChild.textContent=Math.max(1,Math.round(playTime/60));
   $('win').hidden=false;mode='win';}
@@ -1086,11 +1182,12 @@ function start(hotData){
   const saved=loadSaved(hotData);
   $('loading').hidden=true;$('title').hidden=false;mode='title';
   if(saved){$('bCont').hidden=false;$('bCont').addEventListener('click',()=>begin(saved));}
+  if(SLOTS.some(n=>readSlots()[n]))$('bLoad').hidden=false;
   $('bNew').addEventListener('click',()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}begin(null);});
   if(!coarse)$('bNew').focus();
   frame();
 }
-if(location.hash==='#debug')window.__fj={P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,ship,tp:(x,z)=>P.pos.set(x,groundH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
+if(location.hash==='#debug')window.__fj={P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,openMenu,ship,tp:(x,z)=>P.pos.set(x,groundH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 }
