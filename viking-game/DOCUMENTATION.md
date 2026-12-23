@@ -57,7 +57,8 @@ At a glance:
 | I | Equipment and bag |
 | J | Journal (Tagebuch) |
 | P / Esc | Menu: save, load, new game |
-| M | Sound on or off |
+| M | All sound on or off |
+| N | Music on or off |
 
 ### Islands
 
@@ -94,6 +95,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v9 | Trees hide the player in the woods | Trees near the player or between camera and player fade out | `04dbe97` |
 | v10 | Make the village rowboat usable | Board, row, land on any beach or pier, saved position | `c6681a9` |
 | v11 | 2 pirate islands, a castle island, a gem-cove island, a 2nd viking village | 5 islands, 3 quests, 30 trader items, 10 enemy types | `6e7b784` |
+| v12 | Nordic music | Generated folk music with moods for title, village, sea and battle, and a key that changes per island | see git log |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
@@ -103,10 +105,10 @@ Up to v6 the game was edited directly as one HTML file. From v7 on, every change
 
 - **One HTML file.** HTML, CSS and JavaScript are all in [`index.html`](index.html) (about 290 KB and 2,900 lines). There is no bundler, no framework and no server code, so it works on GitHub Pages and as a Claude artifact.
 - **three.js r160** is the only library. It is loaded as a script from `cdn.jsdelivr.net`, and the code uses it as `T` (`const T=THREE`).
-- **No asset files.** Every model, texture, sound and icon is generated in code when the game starts:
+- **No asset files.** Every model, texture, sound, piece of music and icon is generated in code when the game starts:
   - textures are drawn on `<canvas>` elements
   - models are built from three.js primitives
-  - sounds are synthesised with the Web Audio API
+  - sounds and music are synthesised with the Web Audio API
 - **Deterministic world.** A seeded random number generator places everything, so the world looks the same on every visit and save files stay valid.
 - **German UI, English code.** Player-facing text is German; identifiers and comments are English.
 - **Runs on phones.** A "lite" mode (touch screen or small screen) lowers the pixel ratio and shadow resolution, and the HUD adapts to small screens.
@@ -311,7 +313,41 @@ Quest state is kept in one object, `Q`, which is saved as a whole. Each quest ha
 - **Equipment screen:** slot grid, bag, item details and stat comparison. The same screen is the shop.
 - **Journal:** active and completed quests with all steps ticked off.
 - **Touch:** a virtual joystick, action buttons and drag-to-turn camera. Detected automatically.
-- **Sound:** generated with Web Audio: tones with pitch slides and filtered noise bursts for swings, hits, coins, splashes, footsteps, level-ups and quest jingles. No audio files. M mutes.
+- **Sound effects:** generated with Web Audio: tones with pitch slides and filtered noise bursts for swings, hits, coins, splashes, footsteps, level-ups and quest jingles. No audio files. M mutes everything.
+
+### Music (v12)
+
+The music is composed and played live by a small sequencer (`makeMusic()` in the "music" section). There are no audio files.
+
+**Instruments:**
+
+| Instrument | How it is made |
+|---|---|
+| Lyre | Karplus-Strong plucked string: a burst of noise circulates through a short delay line and is softened on every pass. Each pitch is rendered once and cached |
+| Bone flute | Sine wave with a quiet octave, vibrato that fades in, and a breathy noise "chiff" at the start of each note |
+| Hurdy-gurdy drone | Four detuned sawtooth waves on D and A through a lowpass filter that slowly opens and closes |
+| Frame drum | A falling sine "thump" plus a short noise slap; a light rim tap on off-beats |
+| Horsehair fiddle (battle) | Two detuned sawtooth waves through a filter that opens at the start of each bow stroke |
+| Choir | Detuned sawtooth chords through two vowel formant filters ("ah") with slow swells |
+
+Everything goes through a generated stereo reverb (a convolver with a decaying-noise impulse) and a gentle compressor.
+
+**Composition:**
+
+- Music is written in scale degrees, so the same tunes can be played in different modes (keys).
+- Each mood has a progression of chords, a lyre arpeggio pattern, a drum pattern and a set of flute melodies.
+- Melodies are 4 bars long. The flute plays two phrases out of three and picks a different tune each time, so the music does not repeat exactly.
+
+| Mood | When | Mode | Feel |
+|---|---|---|---|
+| Title | Title screen and win screen | Aeolian | Slow, choir and flute, a drum every other bar |
+| Village | Walking on land | Dorian | Lyre dance at a walking pace, flute tunes |
+| Sea | Sailing, rowing, the launch cutscene | Aeolian, 6/8 | Rowing rhythm, choir |
+| Battle | Any enemy is chasing Eira | Phrygian | Fast drums, fiddle ostinato, no flute |
+
+The village mood changes with the island: pirate and beach islands play in a brighter Mixolydian mode; Rabenfels, Frostholm and Funkelbucht play in Aeolian; the Trollwald, Schädelinsel and Glutholm play in a dark Phrygian mode. Changes happen at the next bar so the music never cuts off mid-phrase; battle music starts within half a bar.
+
+**Scheduling:** `musicUpdate()` runs every frame. It picks the mood from the game state and asks the sequencer to schedule notes up to 0.4 s ahead on the audio clock, so timing stays exact even when frames are uneven. Browsers only allow sound after a click or key press, so the music starts with the first interaction. The music volume is lower in the menu and after Eira is knocked out. The N key and the menu button turn it off, and that choice is remembered in `localStorage`.
 
 ---
 
@@ -339,6 +375,7 @@ The scripts are in `tools/test/`:
 | `fade.js` | Before and after screenshots of the tree fade |
 | `lava.js` | Lava colour and damage |
 | `phone2.js` | Phone-size layout with touch controls |
+| `music.js` | Renders each music mood offline to WAV, checks peak and loudness, and checks live mood switching and the music toggle |
 
 Each test fails on any JavaScript error. Screenshots were inspected by eye after every visual change.
 
@@ -365,6 +402,7 @@ Each patch uses two helpers:
 | `pe_treefade` | v9: tree fade |
 | `pf_rowboat` | v10: rowboat |
 | `pg_islands`, `ph_people`, `pi_quests2`, `pj_meta2` | v11: five new islands, their people and quests |
+| `pk_music` | v12: generated Nordic music |
 
 ### Rebuilding
 
@@ -431,4 +469,4 @@ The game was inspired by the general feel of classic children's viking cartoons:
 - Boss fights in v11 were tested with shortcuts. Their balance has not been tested in full play.
 - The Ulfsvik race gives about 17 seconds, which is easy when running.
 - Saves live in the browser's `localStorage`, so they do not move between devices.
-- Ideas for later: day and night, weather, more music, sailing races, an end-game quest linking the queen and both villages.
+- Ideas for later: day and night, weather, more music themes (for example a boss theme), sailing races, an end-game quest linking the queen and both villages.
