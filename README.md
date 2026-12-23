@@ -12,3 +12,5 @@ Im Ausrüstungsmenü (Taste I) legt Eira Waffen, Helm, Brustpanzer, Stiefel, zwe
 Dazu kommen Aufgaben über mehrere Inseln hinweg: ein Wettlauf mit glühender Glut, ein hungriger Bergtroll, den man füttern oder bekämpfen kann, ein Rabe, der Glänzendes sammelt, und fünf Rätselsteine.
 Auf den neuen Inseln jagt Eira für Königin Sigrun die zwei Hälften einer Piratenkarte, sammelt Edelsteine für eine Krone und besteht die drei Prüfungen von Jarl Ulfgar.
 Im Tagebuch (Taste J) stehen alle offenen und erledigten Aufgaben mit ihren Schritten.
+
+Wie das Spiel gebaut wurde (auf Englisch): [viking-game/DOCUMENTATION.md](viking-game/DOCUMENTATION.md). Die Build-Skripte und Browser-Tests liegen in [viking-game/tools/](viking-game/tools/).
