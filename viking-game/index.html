@@ -5,7 +5,7 @@
 </head>
 <body>
 <title>Fjordheim-Saga</title>
-<meta name="claude:search" content="Ein 3D-Wikinger-Rollenspiel im Browser, auf Deutsch. Du bist Eira, die kleinste Wikingerin in einem Inseldorf voller sehr starker, aber nicht sehr kluger Männer, und löst Aufgaben mit Ideen statt Muskeln, kämpfst gegen Wölfe und Plünderer, steigst Stufen auf und sammelst Silber. Detaillierte 3D-Welt mit strohgedeckten Langhäusern, Drachenboot und Steg, Kiefern- und Birkenwald, Lagerfeuern, Möwen, schneebedeckten Fjordbergen und bewegtem Meer. Drei Speicherplätze. German viking action RPG and adventure game.">
+<meta name="claude:search" content="Ein 3D-Wikinger-Rollenspiel im Browser, auf Deutsch. Du bist Eira, die kleinste Wikingerin in einem Dorf voller sehr starker Männer, und löst Aufgaben mit Ideen statt Muskeln. Mit dem Drachenboot segelst du zu fünf Inseln mit Strand, Felsen, Schnee, Trollwald und Vulkan, kaufst bei Händlern Waffen und Rüstung und erfüllst Inselaufgaben: Rätselsteine, ein hungriger Bergtroll, ein Wettlauf mit glühender Glut. Tagebuch und drei Speicherplätze. German viking action RPG and open-world sailing adventure game.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,6 +94,14 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
 .invhead h2{font:400 34px/1 "Pirata One",serif;color:var(--gold);margin:0;flex:1 1 auto}
 .purse{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:18px}
 .invhead button{text-align:center;min-width:110px}
+.jq{padding:10px 4px 12px;border-bottom:1px solid rgba(201,163,106,.22)}
+.jq .sl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.jq b{display:block;font-size:17px;color:#fff3d6;margin:1px 0 4px}
+.jq ul{margin:0;padding:0;list-style:none}
+.jq li{font-size:14px;line-height:1.35;color:#eadfc6;padding:2px 0 2px 22px;position:relative}
+.jq li::before{content:'•';position:absolute;left:7px;color:var(--gold)}
+.jq li.ok{color:#9fb48f}.jq li.ok::before{content:'✓';left:4px;color:#9cf09c}
+.jq.done b{font-size:15px;color:#cbbf9f}.jq.done{padding:7px 4px}
 .invsub{margin:0 0 10px;color:var(--muted);font-size:15px;min-height:1.45em}
 .invsub.note{color:var(--gold)}
 .invgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
@@ -196,7 +204,7 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
       <span><kbd>E</kbd>reden</span>
       <span><kbd>Q</kbd>Geistesblitz</span>
       <span><kbd>R</kbd>Honigkuchen essen</span>
-      <span><kbd>I</kbd>Ausrüstung</span>
+      <span><kbd>I</kbd>Ausrüstung</span><span><kbd>J</kbd>Tagebuch</span>
       <span><kbd>Umschalt</kbd>rennen</span>
       <span><kbd>M</kbd>Ton an/aus</span>
       <span><kbd>Esc</kbd>Menü und Spielstände</span>
@@ -215,7 +223,7 @@ button.main:hover,button.main:focus-visible{background:#cc5038}
 
 <div id="gear" class="overlay" hidden>
   <div class="panel invbox" role="dialog" aria-labelledby="gearT">
-    <div class="invhead"><h2 id="gearT">Ausrüstung</h2><span class="purse" title="Silber"><i class="ico coin"></i><b id="gearCoins">0</b></span><button id="bGearClose" type="button">Schließen</button></div>
+    <div class="invhead"><h2 id="gearT">Ausrüstung</h2><span class="purse" title="Silber"><i class="ico coin"></i><b id="gearCoins">0</b></span><button id="bJournal" type="button">Tagebuch</button><button id="bGearClose" type="button">Schließen</button></div>
     <p class="invsub" id="gearSub"></p>
     <div class="invgrid">
       <section><h3 id="gearLT">Angelegt</h3><div class="gstats" id="gearStats"></div><div id="gearL"></div></section>
@@ -272,7 +280,9 @@ function mainH(x,z){
 const ISLANDS=[
   {id:'bernstein',name:'Bernsteinholm',x:140,z:92,r:46,biome:'sand',seed:1.7,base:2.1,flat:1.9,peaks:[[-12,8,5,260],[-4,-16,3,140]],silver:40},
   {id:'rabenfels',name:'Rabenfels',x:-140,z:98,r:42,biome:'rock',seed:4.1,base:2.8,flat:2.4,peaks:[[-12,-3,15,200],[-2,15,6,120]],silver:70},
-  {id:'frost',name:'Frostholm',x:12,z:-170,r:48,biome:'snow',seed:2.9,base:2.5,flat:2.2,peaks:[[-14,0,11,320],[0,-18,5,140]],silver:110}];
+  {id:'frost',name:'Frostholm',x:12,z:-170,r:48,biome:'snow',seed:2.9,base:2.5,flat:2.2,peaks:[[-14,0,11,320],[0,-18,5,140]],silver:110},
+  {id:'trollwald',name:'Trollwald',x:-140,z:-90,r:44,biome:'forest',seed:3.3,base:2.6,flat:2.3,peaks:[[-15,7,9,240],[-3,-15,6,160]],silver:140},
+  {id:'glutholm',name:'Glutholm',x:150,z:-78,r:42,biome:'lava',seed:5.2,base:2.4,flat:2.2,peaks:[[-17,1,17,210],[-2,16,4,120]],silver:180}];
 function isleH(I,x,z){
   const dx=x-I.x,dz=z-I.z,d0=Math.hypot(dx,dz);if(d0>I.r+30)return -9;
   const a=Math.atan2(dz,dx),d=d0*(1+.12*Math.sin(a*3+I.seed)+.06*Math.sin(a*5+I.seed*2.3));
@@ -492,6 +502,8 @@ function buildTerrain(cx,cz,size,segs,paint){
   const PAL={
     sand:{wet:'#b49a6c',sand:'#ecd9a2',g1:'#a3b85c',g2:'#86a046',dry:'#cfc27c',rock:'#a39682',dirt:'#b89a6a',s0:.6,s1:1,h0:6,hk:.5,top:1.7},
     rock:{wet:'#8a8070',sand:'#b9b2a0',g1:'#6f8d48',g2:'#557236',dry:'#8d9660',rock:'#6e6b67',dirt:'#7d6a52',s0:.45,s1:.8,h0:7,hk:.9,top:1.1},
+    forest:{wet:'#7d7560',sand:'#a99f80',g1:'#4f7a34',g2:'#3c6328',dry:'#6b7f3c',rock:'#5d6157',dirt:'#6b5236',s0:.5,s1:.9,h0:8,hk:.6,top:1.2},
+    lava:{wet:'#3a3634',sand:'#4d4846',g1:'#6b6157',g2:'#574d46',dry:'#7d6a4f',rock:'#2f2b2a',dirt:'#6e5a44',s0:.35,s1:.7,h0:7,hk:1,top:1.2},
     snow:{wet:'#8f8a80',sand:'#a8a49b',g1:'#eef3f6',g2:'#dde7ee',dry:'#cad6de',rock:'#7f8792',dirt:'#b9c1c7',s0:.7,s1:1.1,h0:99,hk:0,top:1.1}};
   for(const I of ISLANDS){const p={};for(const [k,v] of Object.entries(PAL[I.biome]))p[k]=typeof v==='string'?C(v):v;
     buildTerrain(I.x,I.z,2*(I.r+12),Math.round((I.r+12)*1.3),(x,z,h,c)=>{
@@ -812,7 +824,21 @@ const ISLE_LOOK={
   rabenfels:{stall:['#2a2d33','#a33a2a'],metal:'#6b7078',flag:['#2a2d33','#8a8d91'],sub:'Raben und Seeräuber',
     intro:'Yrsa Rabenfeder handelt hier mit feinen Waffen. Hinter den Felsen lagern die Seeräuber von Hauptmann Krähenbart.'},
   frost:{stall:['#2f6a9b','#f4f8fb'],metal:'#cfe3f0',flag:['#2f6a9b','#f4f8fb'],sub:'Schnee und Eiswölfe',
-    intro:'Hrolf Frostbart verkauft die beste Ausrüstung im Fjord. Frostzahn der Leitwolf bewacht mit seinem Rudel eine alte Truhe.'}};
+    intro:'Hrolf Frostbart verkauft die beste Ausrüstung im Fjord. Frostzahn der Leitwolf bewacht mit seinem Rudel eine alte Truhe.'},
+  trollwald:{stall:['#4f7a34','#e9dcb8'],metal:'#7d8a5a',flag:['#3c6328','#e9dcb8'],sub:'Trolle und Riesenpilze',
+    intro:'Eldrid Wurzelhand handelt hier mit Trollausrüstung. Tief im Wald wohnt Grumbold der Bergtroll, und der ist sehr schlecht gelaunt.'},
+  glutholm:{stall:['#2f2b2a','#ff7a2a'],metal:'#3a3030',flag:['#2f2b2a','#ff7a2a'],sub:'Feuerberg und Lavaseen',
+    intro:'Hallgerd Funkenhand schmiedet am Fuß des Feuerbergs. Vorsicht vor den Lavaseen, und vor dem Glutwurm, der in der Hitze schläft.'}};
+const LAVA=[];
+const lavaMat=new T.MeshBasicMaterial({color:'#ff5a12',toneMapped:false}),crustMat=M('#241f1e');
+// a rune stone that can be woken up; each island has one for Gunnhild's rune quest
+function runeStoneModel(x,z,face){
+  const g=new T.Group(),mat=new T.MeshBasicMaterial({color:'#47525c'});
+  const s=mesh(jitter(new T.CylinderGeometry(.5,.75,2.7,7,3),.08,Math.round(x*7+z)),'#8b8a83',0,1.3,0);s.scale.z=.55;g.add(s);
+  for(let i=0;i<4;i++){const m=mesh(new T.SphereGeometry(.18+rnd()*.12,8,6),S('#6b8a3e'),(rnd()-.5)*.7,.4+rnd()*1.5,-.28);m.scale.set(1,.6,.5);g.add(m);}
+  for(const [lx,ly,w,h] of [[0,2.1,.45,.06],[-.13,1.85,.06,.45],[.13,1.65,.06,.45],[0,1.35,.45,.06],[0,1.05,.06,.5],[-.1,.75,.28,.06],[.1,.6,.28,.06]]){const r=new T.Mesh(new T.BoxGeometry(w,h,.05),mat);r.position.set(lx,ly,.4);g.add(r);}
+  put(g,x,z,face);addSolid(x,z,.8);return mat;
+}
 const amberMat=M('#f2a531',{emissive:'#7a3a00'}),iceMat=M('#bfe9ff',{emissive:'#2f6f98'});
 for(const I of ISLANDS){
   const L=ISLE_LOOK[I.id],at=I.at,Y=I.yard;I.sub=L.sub;I.intro=L.intro;
@@ -859,7 +885,7 @@ for(const I of ISLANDS){
     g.add(mesh(new T.SphereGeometry(.14,10,8),'#1b1b20',0,3.62,.24),mesh(new T.ConeGeometry(.05,.2,5),'#3a3a3a',0,3.6,.43).rotateX(Math.PI/2),mesh(new T.ConeGeometry(.12,.35,4),'#121216',0,3.36,-.36).rotateX(-Math.PI/2-.3));
     for(const s of[-1,1]){const wg=mesh(new T.BoxGeometry(.04,.22,.42),'#121216',s*.18,3.42,-.02);wg.rotation.z=s*.25;g.add(wg);g.add(mesh(new T.SphereGeometry(.025,6,5),'#e8d24a',s*.06,3.66,.34));}
     put(g,rx,rz,faceTo(rx,rz,Y.x,Y.z));addSolid(rx,rz,.35);I.totem=[rx,rz];
-  }else{
+  }else if(I.biome==='snow'){
     around(4,'icewolf',4,9);sp.push({type:'alpha',x:bx,z:bz});
     for(let k=0;k<16;k++){const p=landSpot(I,(x,z,h)=>h>1.4&&h<11&&away(x,z,11)&&freeOfSolids(x,z,1.2));if(!p)continue;const g=new T.Group();
       for(let j=0;j<3;j++){const hh=1.1+rnd()*1.5,c=mesh(new T.ConeGeometry(.22+rnd()*.18,hh,5),iceMat,(rnd()-.5)*.7,hh/2-.1,(rnd()-.5)*.7);c.rotation.set((rnd()-.5)*.6,rnd()*3,(rnd()-.5)*.6);g.add(c);}
@@ -870,7 +896,51 @@ for(const I of ISLANDS){
     for(const s of[-1,1]){g.add(mesh(new T.SphereGeometry(.04,6,5),'#222',s*.1,2.0,.27));const arm=mesh(new T.CylinderGeometry(.03,.02,.8,5),'#5a3d24',s*.62,1.45,0);arm.rotation.z=-s*1.0;g.add(arm);}
     for(let k=0;k<3;k++)g.add(mesh(new T.SphereGeometry(.045,6,5),'#222',0,1.15+k*.18,.41));
     put(g,mx,mz,faceTo(mx,mz,Y.x,Y.z));addSolid(mx,mz,.6);
+  }else if(I.biome==='forest'){
+    around(3,'troll',5,10);sp.push({type:'grumbold',x:bx,z:bz});I.grum={x:bx,z:bz,face:faceTo(bx,bz,I.x,I.z)};
+    // an old stone arch behind the chest: Grumbold's front door
+    {const a=toC+Math.PI,cx=C.x+Math.sin(a)*2.6,cz=C.z+Math.cos(a)*2.6,g=new T.Group(),rk='#6d6f66';
+     for(const s of[-1,1]){g.add(mesh(jitter(new T.BoxGeometry(.9,3.4,.9,1,3,1),.12,s+7),rk,s*1.6,1.6,0));}
+     g.add(mesh(jitter(new T.BoxGeometry(4.4,.9,1.1,3,1,1),.12,9),rk,0,3.55,0));for(let i=0;i<5;i++){const m=mesh(new T.SphereGeometry(.3,8,6),S('#5a7a36'),(rnd()-.5)*4,3.9,(rnd()-.5)*.8);m.scale.y=.5;g.add(m);}
+     g.add(mesh(new T.PlaneGeometry(2.3,3),'#15130f',0,1.5,-.2));
+     put(g,cx,cz,a);for(const s of[-1,1])addSolid(cx+Math.cos(a)*s*1.6,cz-Math.sin(a)*s*1.6,.6);}
+    const capM=S('#c83a2a'),dotM=S('#f4efe0'),stemM=S('#efe6cf');
+    for(let k=0;k<14;k++){const p=landSpot(I,(x,z,h)=>h>1.4&&h<10&&away(x,z,11)&&freeOfSolids(x,z,1.2));if(!p)continue;const s=.7+rnd()*1.3,g=new T.Group();
+      g.add(mesh(new T.CylinderGeometry(.16*s,.22*s,1.1*s,8),stemM,0,.55*s,0));const cap=mesh(new T.SphereGeometry(.65*s,14,8,0,Math.PI*2,0,Math.PI/2),capM,0,1.05*s,0);cap.scale.y=.6;g.add(cap);
+      for(let j=0;j<5;j++){const a=j*1.3+rnd(),r=.35*s;g.add(mesh(new T.SphereGeometry(.07*s,6,5),dotM,Math.cos(a)*r,1.05*s+.25*s,Math.sin(a)*r));}
+      put(g,p.x,p.z,rnd()*6);addSolid(p.x,p.z,.3*s);}
+    const [kx,kz]=at(-10.5,-6.4);I.kp={x:kx,z:kz};reserved.push({x:kx,z:kz,r:2});
+  }else if(I.biome==='lava'){
+    sp.push({type:'glutwurm',x:bx,z:bz});around(2,'salamander',5,9);
+    for(let k=0;k<4;k++){const p=landSpot(I,(x,z,h)=>h>.7&&h<2.6&&away(x,z,20)&&Math.hypot(x-C.x,z-C.z)>14&&freeOfSolids(x,z,1));if(p)sp.push({type:'salamander',x:p.x,z:p.z});}
+    // lava lakes on flat ground, hot enough to hurt
+    for(let k=0,n=0;k<600&&n<4;k++){const p=landSpot(I,(x,z,h)=>h>1.3&&h<8&&slopeAt(x,z)<.3&&away(x,z,15)&&Math.hypot(x-C.x,z-C.z)>9&&freeOfSolids(x,z,3.5)&&!LAVA.some(l=>Math.hypot(x-l.x,z-l.z)<10));if(!p)break;
+      const r=1.8+rnd()*1.4,y=p.h+.06;const d=new T.Mesh(new T.CircleGeometry(r,28),lavaMat);d.rotation.x=-Math.PI/2;d.position.set(p.x,y,p.z);scene.add(d);
+      const rim=mesh(new T.TorusGeometry(r+.1,.22,6,28),crustMat,p.x,y,p.z);rim.rotation.x=Math.PI/2;rim.scale.z=.5;stat.add(rim);
+      for(let j=0;j<5;j++){const a=rnd()*6.28,m=mesh(new T.DodecahedronGeometry(.25+rnd()*.3,0),crustMat,p.x+Math.cos(a)*(r+.4),y,p.z+Math.sin(a)*(r+.4));stat.add(m);}
+      LAVA.push({x:p.x,z:p.z,r,y});emitters.push({k:'lava',x:p.x,y,z:p.z,a:0,s:r});reserved.push({x:p.x,z:p.z,r:r+2});n++;}
+    I.lava=LAVA.filter(l=>Math.hypot(l.x-I.x,l.z-I.z)<I.r+10);
+    // the crater glows and smokes
+    {const [kx,kz]=[I.pk[0][0],I.pk[0][1]];let tx=kx,tz=kz,th=-9;for(let a=0;a<6.28;a+=.3)for(let r=0;r<4;r+=.5){const x=kx+Math.cos(a)*r,z=kz+Math.sin(a)*r,h=groundH(x,z);if(h>th){th=h;tx=x;tz=z;}}
+     const d=new T.Mesh(new T.CircleGeometry(2.2,24),lavaMat);d.rotation.x=-Math.PI/2;d.position.set(tx,th+.25,tz);scene.add(d);
+     const rim=mesh(new T.TorusGeometry(2.4,.5,6,24),crustMat,tx,th+.2,tz);rim.rotation.x=Math.PI/2;rim.scale.z=.6;stat.add(rim);
+     emitters.push({k:'volcano',x:tx,y:th+.6,z:tz,a:0});I.crater={x:tx,z:tz,y:th};}
+    const obsM=M('#1d1a24',{emissive:'#140a1e'});
+    for(let k=0;k<16;k++){const p=landSpot(I,(x,z,h)=>h>1.2&&h<12&&away(x,z,10)&&freeOfSolids(x,z,1));if(!p)continue;const g=new T.Group();
+      for(let j=0;j<3;j++){const hh=.6+rnd()*1.1,c=mesh(new T.ConeGeometry(.18+rnd()*.15,hh,4),obsM,(rnd()-.5)*.6,hh/2-.1,(rnd()-.5)*.6);c.rotation.set((rnd()-.5)*.7,rnd()*3,(rnd()-.5)*.7);g.add(c);}
+      put(g,p.x,p.z,rnd()*6);addSolid(p.x,p.z,.45);}
   }
+  // the island's rune stone (Gunnhild's rune quest)
+  {const p=landSpot(I,(x,z,h)=>h>1.5&&h<9&&slopeAt(x,z)<.35&&Math.hypot(x-Y.x,z-Y.z)>14&&Math.hypot(x-Y.x,z-Y.z)<28&&Math.hypot(x-C.x,z-C.z)>12&&!onPier(x,z,5)&&freeOfSolids(x,z,2.2)&&isFree(x,z))||{x:Y.x+I.px*12,z:Y.z+I.pz*12};
+   I.rune={x:p.x,z:p.z,mat:runeStoneModel(p.x,p.z,faceTo(p.x,p.z,Y.x,Y.z))};reserved.push({x:p.x,z:p.z,r:3});}
+  // spots for quest items
+  const qspot=(ok)=>{let p=landSpot(I,(x,z,h)=>ok(x,z,h)&&!onPier(x,z,4)&&freeOfSolids(x,z,1)&&isFree(x,z))||landSpot(I,(x,z,h)=>ok(x,z,h)&&!onPier(x,z,4)&&freeOfSolids(x,z,.6))||landSpot(I,(x,z,h)=>h>.4&&away(x,z,12)&&freeOfSolids(x,z,.6));
+    if(p)reserved.push({x:p.x,z:p.z,r:2});return p;};
+  if(I.biome==='sand'){I.floats=[qspot((x,z,h)=>h>.25&&h<1.1&&away(x,z,14)),qspot((x,z,h)=>h>.25&&h<1.1&&away(x,z,22)),qspot((x,z,h)=>h>.6&&h<3&&Math.hypot(x-C.x,z-C.z)<7&&Math.hypot(x-C.x,z-C.z)>2.5)].filter(Boolean);
+    I.amber=qspot((x,z,h)=>h>.3&&h<1.3&&away(x,z,16));}
+  if(I.biome==='snow')I.ice=qspot((x,z,h)=>h>3&&h<9&&away(x,z,15));
+  if(I.biome==='lava'){I.obsidian=qspot((x,z,h)=>h>2&&h<9&&away(x,z,14));const l=I.lava[0];if(l){const a=Math.atan2(Y.z-l.z,Y.x-l.x);I.ember={x:l.x+Math.cos(a)*(l.r+.9),z:l.z+Math.sin(a)*(l.r+.9)};}}
+  if(I.biome==='rock')I.dig=qspot((x,z,h)=>h>1.8&&h<8&&slopeAt(x,z)<.3&&away(x,z,18)&&Math.hypot(x-C.x,z-C.z)>10);
   // loose silver, and a spot for an islander to wander
   for(let k=0;k<5;k++){const p=landSpot(I,(x,z,h)=>h>1.2&&h<9&&away(x,z,11)&&Math.hypot(x-C.x,z-C.z)>9&&freeOfSolids(x,z,1));if(p){COINS.push({x:p.x,z:p.z});reserved.push({x:p.x,z:p.z,r:2.5});}}
   I.wc=landSpot(I,(x,z,h)=>h>1.2&&h<5&&Math.hypot(x-Y.x,z-Y.z)>5&&Math.hypot(x-Y.x,z-Y.z)<10&&freeOfSolids(x,z,1.5))||{x:Y.x,z:Y.z};
@@ -995,7 +1065,8 @@ raiderShip.position.set(shoreX+9,0,CAMP.z+3);raiderShip.rotation.y=Math.PI*.55;
   const snowPine=new Parts().add(new T.CylinderGeometry(.18,.32,2.4,7),'#5a3d24',0,1.2,0);
   [[1.85,2.6,2.6,'#2f5a2c'],[1.5,2.3,3.7,'#36662f'],[1.1,2,4.7,'#3d7034'],[.65,1.5,5.6,'#457a39']].forEach(([r,h,y,c])=>snowPine.add(new T.ConeGeometry(r,h,9),c,0,y,0).add(new T.ConeGeometry(r*.78,h*.5,9),'#f4f8fb',0,y+h*.3,0));
   const geoSnow=snowPine.geometry(),mTuft=swayMat(0,.35);
-  const VEG={sand:{pine:[.03,8],birch:[.1,24],bush:[.4,70],tuft:700,rock:28},rock:{pine:[.25,45],birch:[.04,8],bush:[.25,45],tuft:500,rock:70},snow:{pine:[.42,85],birch:[0,0],bush:[0,0],tuft:0,rock:40}};
+  const VEG={sand:{pine:[.03,8],birch:[.1,24],bush:[.4,70],tuft:700,rock:28},rock:{pine:[.25,45],birch:[.04,8],bush:[.25,45],tuft:500,rock:70},snow:{pine:[.42,85],birch:[0,0],bush:[0,0],tuft:0,rock:40},
+    forest:{pine:[.55,125],birch:[.08,16],bush:[.4,70],tuft:600,rock:55},lava:{pine:[.07,14],birch:[0,0],bush:[.14,22],tuft:140,rock:90}};
   for(const I of ISLANDS){const k=VEG[I.biome],pl=[],bl=[],ul=[],rl=[[],[],[]],tl=[],snow=I.biome==='snow';
     for(let tries=0;tries<3500;tries++){const a=rnd()*6.28,r=Math.sqrt(rnd())*(I.r+4),x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r,h=groundH(x,z);
       if(h<1.25||h>15||!isFree(x,z))continue;
@@ -1008,11 +1079,12 @@ raiderShip.position.set(shoreX+9,0,CAMP.z+3);raiderShip.rotation.y=Math.PI*.55;
     const nt=Math.round(k.tuft*(LITE?.6:1));
     for(let tries=0;tries<nt*8&&tl.length<nt;tries++){const a=rnd()*6.28,r=Math.sqrt(rnd())*I.r,x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r,h=groundH(x,z);
       if(h<1.15||h>11||pathDist(x,z)<1.6||Math.hypot(x-I.yard.x,z-I.yard.z)<9||!freeOfSolids(x,z,.15))continue;tl.push({x,y:h-.03,z,ry:rnd()*6,s:.6+rnd()*.5});}
-    if(pl.length)instanced(snow?geoSnow:geoPine,mPine,pl,true,cv);
+    const burnt=I.biome==='lava',tv=burnt?(p,c)=>c.setHSL(.05,.15,.22+rnd()*.12):I.biome==='forest'?(p,c)=>c.setHSL(0,0,.62+rnd()*.2):cv;
+    if(pl.length)instanced(snow?geoSnow:geoPine,mPine,pl,true,tv);
     if(bl.length)instanced(geoBirch,mBirch,bl,true,cv);
-    if(ul.length)instanced(geoBush,mBush,ul,true,(p,c)=>I.biome==='sand'?c.setHSL(.16,.35,.72+rnd()*.2):c.setHSL(0,0,.75+rnd()*.25));
-    rockGeos.forEach((g,i)=>{if(rl[i].length)instanced(g,M('#8f8b82'),rl[i],true,(p,c)=>snow?c.setHSL(.58,.1,.62+rnd()*.2):I.biome==='rock'?c.setHSL(.08,.03,.32+rnd()*.15):c.setHSL(.1,.06,.5+rnd()*.2));});
-    if(tl.length)instanced(gg,mTuft,tl,false,(p,c)=>I.biome==='sand'?c.setHSL(.13+rnd()*.04,.4+rnd()*.2,.6+rnd()*.2):c.setHSL(.22+rnd()*.05,.25+rnd()*.2,.45+rnd()*.2));
+    if(ul.length)instanced(geoBush,mBush,ul,true,(p,c)=>burnt?c.setHSL(.07,.25,.3+rnd()*.1):I.biome==='sand'?c.setHSL(.16,.35,.72+rnd()*.2):c.setHSL(0,0,.75+rnd()*.25));
+    rockGeos.forEach((g,i)=>{if(rl[i].length)instanced(g,M('#8f8b82'),rl[i],true,(p,c)=>snow?c.setHSL(.58,.1,.62+rnd()*.2):burnt?c.setHSL(.03,.08,.17+rnd()*.08):I.biome==='forest'?c.setHSL(.22,.14,.36+rnd()*.12):I.biome==='rock'?c.setHSL(.08,.03,.32+rnd()*.15):c.setHSL(.1,.06,.5+rnd()*.2));});
+    if(tl.length)instanced(gg,mTuft,tl,false,(p,c)=>burnt?c.setHSL(.09,.3,.33+rnd()*.1):I.biome==='sand'?c.setHSL(.13+rnd()*.04,.4+rnd()*.2,.6+rnd()*.2):c.setHSL(.22+rnd()*.05,.25+rnd()*.2,.45+rnd()*.2));
   }
 }
 
@@ -1133,6 +1205,20 @@ function crabModel(c='#d0552f',d='#8f3418',l='#f2a679'){
   const tail=new T.Group();body.add(tail);
   return {g,body,head,legs,tail,mat,headZ:.38};
 }
+function lizardModel(c='#7a2418',d='#3a120c',l='#ff8a3a',eye='#ffd34a'){
+  const mat=new T.MeshLambertMaterial({vertexColors:true}),g=new T.Group(),body=new T.Group();g.add(body);
+  const b=new Parts().add(new T.SphereGeometry(.5,16,10),c,0,.5,0,0,0,0,.9,.6,1.7).add(new T.SphereGeometry(.42,14,8),l,0,.38,0,0,0,0,.8,.4,1.5);
+  for(let i=0;i<6;i++)b.add(new T.ConeGeometry(.08,.26,4),i%2?l:d,0,.82-Math.abs(i-2.5)*.03,.6-i*.24);
+  body.add(b.mesh(mat));
+  const head=new T.Group();head.position.set(0,.55,.95);body.add(head);
+  head.add(new Parts().add(new T.BoxGeometry(.42,.28,.55),c,0,0,.18).add(new T.BoxGeometry(.36,.1,.42),l,0,-.13,.22).add(new T.SphereGeometry(.07,8,6),eye,.17,.1,.18).add(new T.SphereGeometry(.07,8,6),eye,-.17,.1,.18)
+    .add(new T.ConeGeometry(.06,.22,4),d,.12,.18,-.02,-.5).add(new T.ConeGeometry(.06,.22,4),d,-.12,.18,-.02,-.5).mesh(mat));
+  const legs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([sx,sz])=>{const p=new T.Group();p.position.set(.36*sx,.45,.48*sz);
+    p.add(new Parts().add(new T.CylinderGeometry(.09,.07,.5,6),c,sx*.12,-.2,0,0,0,sx*.6).add(new T.BoxGeometry(.2,.06,.26),d,sx*.25,-.42,.05).mesh(mat));body.add(p);return p;});
+  const tail=new T.Group();tail.position.set(0,.45,-.8);body.add(tail);
+  tail.add(new Parts().add(new T.ConeGeometry(.28,1.3,8),c,0,0,-.6,-Math.PI/2).add(new T.ConeGeometry(.1,.4,4),l,0,.15,-.5,-Math.PI/2).mesh(mat));
+  return {g,body,head,legs,tail,mat,headZ:.95};
+}
 function sheepModel(){
   const mat=new T.MeshLambertMaterial({vertexColors:true}),g=new T.Group(),body=new T.Group();g.add(body);
   const q=new Parts();for(const [x,y,z,r] of [[0,.7,0,.45],[0,.72,.32,.38],[0,.72,-.32,.38],[.2,.82,0,.32],[-.2,.82,0,.32],[0,.92,.1,.3]])q.add(new T.IcosahedronGeometry(r,1),'#f2efe6',x,y,z);
@@ -1215,7 +1301,9 @@ function updateWorldFX(dt,t,focus){
     else if(e.k==='torch'){while(e.a>.15){e.a-=.15;glow.emit(e.x+R()*.1,e.y,e.z+R()*.1,R()*.3,1+rnd(),R()*.3,.6+rnd()*.5,.1,.03,1,COL.ember,-.3,.5);}}
     else if(e.k==='chimney'){while(e.a>.45){e.a-=.45;smoke.emit(e.x+R()*.4,e.y,e.z+R()*.4,.45+R()*.2,.8+rnd()*.4,.15+R()*.2,5+rnd()*2,1,4.5,.28,COL.chim,-.02,.05);}}
     else if(e.k==='forge'){while(e.a>.5){e.a-=.5;smoke.emit(e.x,e.y+1.2,e.z,.2,1,0,3,.5,2.2,.25,COL.smoke,0,.1);if(rnd()<.4)fxSparks(e.x,e.y,e.z,6,COL.ember);}}
-    else if(e.k==='steam'){while(e.a>.25){e.a-=.25;smoke.emit(e.x+R()*.4,e.y,e.z+R()*.4,R()*.2,.6+rnd()*.4,R()*.2,2.5,.3,1.4,.35,COL.steam,-.05,.2);}}}
+    else if(e.k==='steam'){while(e.a>.25){e.a-=.25;smoke.emit(e.x+R()*.4,e.y,e.z+R()*.4,R()*.2,.6+rnd()*.4,R()*.2,2.5,.3,1.4,.35,COL.steam,-.05,.2);}}
+    else if(e.k==='lava'){while(e.a>.1){e.a-=.1;const a=rnd()*6.28,r=Math.sqrt(rnd())*e.s;glow.emit(e.x+Math.cos(a)*r,e.y+.05,e.z+Math.sin(a)*r,R()*.3,.8+rnd()*1.6,R()*.3,.6+rnd()*.6,.15,.04,1,COL.ember,-.4,.5);}}
+    else if(e.k==='volcano'){while(e.a>.22){e.a-=.22;smoke.emit(e.x+R()*1.6,e.y,e.z+R()*1.6,.5+R()*.4,1.8+rnd(),R()*.4,7+rnd()*3,2,9,.32,COL.smoke,-.03,.03);glow.emit(e.x+R()*1.2,e.y,e.z+R()*1.2,R()*1.5,3+rnd()*3,R()*1.5,1+rnd(),.25,.06,1,COL.ember,3,.2);}}}
   while(fxAcc>.12){fxAcc-=.12;glow.emit(fx+R()*30,groundH(fx,fz)+.5+rnd()*4,fz+R()*30,R()*.3,R()*.2,R()*.3,4+rnd()*3,.07,.07,.55,COL.mote,0,0);}
   glow.update(dt);smoke.update(dt);
 }
@@ -1251,7 +1339,24 @@ const ITEMS={
   knochenamulett:{slot:'amulet',name:'Knochenamulett',price:15,hp:15,look:{amulet:'#efe6cf'},c:'#efe6cf',d:'Ein geschnitzter Walzahn an einer Lederschnur.'},
   bernsteinamulett:{slot:'amulet',name:'Bernsteinamulett',price:60,hp:30,regen:1,look:{amulet:'#f0a030'},c:'#f0a030',d:'Warm auf der Haut. Wunden heilen schneller.'},
   rabenauge:{slot:'amulet',name:'Rabenauge',price:90,crit:8,hp:10,look:{amulet:'#2a2d33'},c:'#8a909a',d:'Ein schwarzer Stein, der Schwachstellen findet.'},
-  frostherz:{slot:'amulet',name:'Frostherz',price:170,hp:60,regen:2,look:{amulet:'#9fdcff'},c:'#9fdcff',d:'Ein Kristall, der nie schmilzt. Er stärkt Herz und Körper.'}};
+  frostherz:{slot:'amulet',name:'Frostherz',price:170,hp:60,regen:2,look:{amulet:'#9fdcff'},c:'#9fdcff',d:'Ein Kristall, der nie schmilzt. Er stärkt Herz und Körper.'},
+  trollkeule:{slot:'weapon',name:'Trollkeule',price:300,atk:34,w:['hammer'],c:'#8a6a42',d:'Ein Baumstamm mit Eisenkopf. Trolle benutzen so etwas als Löffel.'},
+  glutaxt:{slot:'weapon',name:'Glutaxt',price:430,atk:42,crit:6,w:['axe',{head:'#ff7a2a',socket:'#2f2b2a',haft:'#2a1a10'}],c:'#ff7a2a',glow:'ember',d:'In Lava gehärtet. Die Schneide glimmt immer ein bisschen.'},
+  frostglutklinge:{slot:'weapon',name:'Frostglutklinge',price:380,atk:38,crit:8,w:['sword',{blade:'#d6eeff',fuller:'#ff8a3a',guard:'#e9f4ff',grip:'#5a2420',len:1.15}],c:'#ffb07a',glow:'ember',d:'Hrolfs Meisterstück: Frost und Feuer in einer Klinge.'},
+  runenklinge:{slot:'weapon',name:'Runenklinge',price:400,atk:40,crit:10,w:['sword',{blade:'#9fe6ff',fuller:'#3fa9d8',guard:'#c9a33f',grip:'#2f3a5a',len:1.2}],c:'#8ff0ff',glow:true,d:'Gunnhild hat die Runen aller fünf Inseln hineingeritzt.'},
+  trollhelm:{slot:'helm',name:'Trollhelm',price:230,def:18,hp:25,look:{helmet:'plain',helmetC:'#5d6b3a'},c:'#7d8a5a',d:'Riesig und moosig. Eldrid hat ihn auf Mädchengröße gestopft.'},
+  glutkrone:{slot:'helm',name:'Glutkrone',price:330,def:22,hp:30,crit:4,look:{helmet:'horn',helmetC:'#3a2a26'},c:'#ff7a2a',d:'Schwarzes Eisen mit glühenden Hörnern.'},
+  moospanzer:{slot:'chest',name:'Moospanzer',price:290,def:28,hp:50,regen:1,look:{armor:'#4f6b34',armorT:'#8a6a3a'},c:'#6b8f3a',d:'Rinde und Moos, zäh wie ein alter Baum. Heilt kleine Kratzer.'},
+  drachenschuppen:{slot:'chest',name:'Drachenschuppen',price:420,def:34,hp:60,look:{armor:'#5a2420',armorT:'#ff8a3a'},c:'#c8502a',d:'Schuppen eines alten Glutwurms. Hält fast alles ab.'},
+  rabenmantel:{slot:'chest',name:'Rabenmantel',price:220,def:20,hp:30,spd:8,look:{armor:'#1f1f26',armorT:'#a33a2a'},c:'#5a5f66',d:'Krähenbarts bester Mantel, mit echten Rabenfedern.'},
+  wurzelstiefel:{slot:'boots',name:'Wurzelstiefel',price:170,def:11,spd:16,look:{boots:'#4a3a22',cuff:'#5a7a36'},c:'#7d8a5a',d:'Leise wie ein Fuchs auf dem Waldboden.'},
+  glutsohlen:{slot:'boots',name:'Glutsohlen',price:270,def:13,spd:20,look:{boots:'#2f2b2a',cuff:'#ff7a2a'},c:'#ff7a2a',d:'Man läuft schneller, wenn der Boden heiß ist.'},
+  trollring:{slot:'ring',name:'Trollring',price:190,atk:8,hp:20,c:'#7d8a5a',d:'Für einen Troll ein Ohrring, für Eira ein Armreif. Er passt aber.'},
+  feuerring:{slot:'ring',name:'Feuerring',price:270,atk:10,crit:6,c:'#ff7a2a',d:'Warm am Finger, heiß im Kampf.'},
+  perlenring:{slot:'ring',name:'Perlenring',price:90,crit:6,hp:10,c:'#e8f0f4',d:'Arne hat ihn in einem Fisch gefunden. Sagt er.'},
+  eichenherz:{slot:'amulet',name:'Eichenherz',price:230,hp:80,regen:2,look:{amulet:'#7a5a36'},c:'#a87444',d:'Ein Stück aus dem ältesten Baum im Trollwald.'},
+  glutherz:{slot:'amulet',name:'Glutherz',price:340,hp:70,crit:10,regen:2,look:{amulet:'#ff6a1a'},c:'#ff6a1a',d:'Ein Stein, der wie ein Herz pocht.'},
+  trollzahn:{slot:'amulet',name:'Grumbolds Glückszahn',price:200,hp:50,atk:6,look:{amulet:'#efe6cf'},c:'#efe6cf',d:'Grumbold hat ihn selbst verloren. Beim Lachen.'}};
 const sellPrice=id=>Math.max(1,Math.floor(ITEMS[id].price/2));
 
 /* ---------------- player ---------------- */
@@ -1273,7 +1378,7 @@ function dressPlayer(){
   const nm=viking(look),g=P.m.g;
   g.remove(P.m.body);P.m.body.traverse(o=>{if(o.geometry)o.geometry.dispose();});P.m.mat.dispose();
   g.add(nm.body);Object.assign(P.m,{body:nm.body,legL:nm.legL,legR:nm.legR,armL:nm.armL,armR:nm.armR,head:nm.head,wpn:nm.wpn,mat:nm.mat});
-  P.glow=!!w.glow;
+  P.glow=w.glow?(w.glow===true?COL.frost:COL[w.glow]):null;
 }
 const owns=id=>P.bag.includes(id)||Object.values(P.gear).includes(id);
 function slotFor(it){return it.slot!=='ring'?it.slot:!P.gear.ring1?'ring1':!P.gear.ring2?'ring2':'ring1';}
@@ -1309,7 +1414,7 @@ const SFX={swing:()=>noise(.13,.25,1800),hit:()=>{tone(170,.14,'square',.09,60);
 const sfx=n=>SFX[n]&&SFX[n]();
 
 /* ---------------- quests ---------------- */
-let Q={mud:{s:0,logs:0},wolves:{s:0,k:0},riddle:{s:0,step:0},raid:{s:0,k:0,boss:false},sea:{v:[],c:[],b:[]}};
+let Q={mud:{s:0,logs:0},wolves:{s:0,k:0},riddle:{s:0,step:0},raid:{s:0,k:0,boss:false},sea:{v:[],c:[],b:[]},floats:{s:0,got:[]},raven:{s:0,got:[]},fire:{s:0,t:0},troll:{s:0,fish:false},runes:{s:0,lit:[]}};
 let launched=false,playTime=0,won=false;
 let mode='loading';
 
@@ -1318,7 +1423,7 @@ const npcs={},npcList=[];
 function addNPC(key,name,x,z,look,opt){
   const h=viking(look);const face=opt.face??faceTo(x,z,VILLAGE.x,VILLAGE.z);
   h.g.position.set(x,groundH(x,z),z);h.g.rotation.y=face;scene.add(h.g);
-  const sc=(look.scale||1);if(!opt.wander)addSolid(x,z,.45*sc*(look.girth||1));
+  const sc=(look.scale||1);if(!opt.wander&&opt.solid!==false)addSolid(x,z,.45*sc*(look.girth||1));
   const lab=document.createElement('div');lab.className='lbl';lab.innerHTML='<em></em><span></span>';lab.querySelector('span').textContent=name;labelsLayer.appendChild(lab);
   const n=Object.assign({key,name,h,pos:h.g.position,face0:face,lab,mk:lab.querySelector('em'),yOff:2.35*sc,ph:rnd()*6,marker:()=>'',act:()=>{},talkR:3},opt);
   if(n.wander)n.w={cx:x,cz:z,tx:x,tz:z,t:rnd()*3};
@@ -1403,6 +1508,8 @@ const ISLE_NPC={
     extra:{key:'arne',name:'Arne der Fischer',look:{tunic:'#4a6b7a',hair:'#9a9a9a',beard:'#c9c9c9',girth:1.2,helmet:'plain',helmetC:'#6b5a3a'},
       lines:['Ich fische hier seit vierzig Jahren. Gefangen habe ich hauptsächlich nasse Füße.','Siehst du die Krabben am Strand? Ich sage ihnen jeden Morgen, dass ich keine Angst vor ihnen habe. Sie glauben mir nicht.','Bernstein ist versteinertes Baumharz. Sagt Solveig. Ich glaube, es sind Tränen von Seeungeheuern. Klingt besser.']}},
   rabenfels:{key:'yrsa',name:'Yrsa Rabenfeder',look:{skin:'#e8c4a4',hair:'#1c1c22',tunic:'#3a3d44',cape:'#15151a',fur:'#5a5f66',braids:true,ribbon:'#a33a2a'}},
+  trollwald:{key:'eldrid',name:'Eldrid Wurzelhand',look:{skin:'#e8c4a4',hair:'#8a5a2a',tunic:'#4f6b34',cape:'#3c6328',fur:'#8a7a5a',braids:true,ribbon:'#c83a2a',cheeks:true}},
+  glutholm:{key:'hallgerd',name:'Hallgerd Funkenhand',look:{skin:'#e0a880',hair:'#2a1a10',tunic:'#5a2420',apron:'#2f2b2a',braids:true,ribbon:'#ff7a2a',weapon:'hammer',girth:1.2}},
   frost:{key:'hrolf',name:'Hrolf Frostbart',look:{skin:'#efc6a8',hair:'#e9eef2',beard:'#f2f6f8',tunic:'#2f5b86',cape:'#e9eef2',fur:'#ffffff',collar:true,girth:1.5,helmet:'horn',helmetC:'#cfe3f0'},
     extra:{key:'tove',name:'Tove die Eisfischerin',look:{tunic:'#7a3d5a',hair:'#d8a24a',braids:true,cheeks:true,cape:'#e9eef2',fur:'#ffffff'},
       lines:['Hier ist es so kalt, dass die Fische schon gefroren aus dem Eisloch springen. Praktisch.','Hrolf behauptet, er hat einmal einen Eiswolf mit einem einzigen Blick verjagt. Ich glaube, es war ein Schneehase.','Der Schneemann da drüben heißt Torvald. Er ist genauso stark wie der echte, und ungefähr genauso gesprächig.']}}};
@@ -1432,9 +1539,15 @@ const TRADERS={
     news:()=>beaten('captain')?'Krähenbart ist besiegt? Dann schlafe ich heute Nacht zum ersten Mal seit Jahren gut. Mein Rabe auch.':'Hauptmann Krähenbart bewacht seine Beute oben zwischen den Felsen. Er ist laut, eitel und hat eine Axt so groß wie ein Ruder.'},
   hrolf:{name:'Hrolf Frostbart',wares:['frostklinge','nordhelm','nordlichtpanzer','baerenstiefel','nordlichtring','frostherz'],
     hello:()=>'Brrr! Komm näher ans Feuer, Kleine, sonst friert dir die Nase ab. Meine Waren sind die besten im ganzen Fjord, geschmiedet im Nordlicht. Billig sind sie nicht.',
-    news:()=>beaten('alpha')?'Frostzahn ist besiegt? Bei meinem Bart, das erzähle ich noch meinen Enkeln! Und deren Enkeln.':'Frostzahn der Leitwolf streift mit seinem Rudel durch den Schnee. Sie bewachen eine Truhe, die schon mein Großvater nicht öffnen konnte.'}};
+    news:()=>beaten('alpha')?'Frostzahn ist besiegt? Bei meinem Bart, das erzähle ich noch meinen Enkeln! Und deren Enkeln.':'Frostzahn der Leitwolf streift mit seinem Rudel durch den Schnee. Sie bewachen eine Truhe, die schon mein Großvater nicht öffnen konnte.'},
+  eldrid:{name:'Eldrid Wurzelhand',wares:['trollkeule','trollhelm','moospanzer','wurzelstiefel','trollring','eichenherz'],
+    hello:()=>'Psst, nicht so laut! Im Trollwald haben die Bäume Ohren, und die Trolle auch, ziemlich große sogar. Ich handle mit allem, was der Wald hergibt. Und mit dem, was Trolle verlieren.',
+    news:()=>Q.troll.s===3?'Grumbold summt! Ein summender Troll! Der Wald hat so etwas seit hundert Jahren nicht gehört.':beaten('grumbold')?'Grumbold ist fort. Es ist sehr still im Wald. Fast zu still.':'Grumbold der Bergtroll wohnt hinter dem alten Steinbogen. Sein Junge Knurz treibt sich oft hier bei uns herum. Ein netter Kerl, für einen Troll.'},
+  hallgerd:{name:'Hallgerd Funkenhand',wares:['glutaxt','glutkrone','drachenschuppen','glutsohlen','feuerring','glutherz'],
+    hello:()=>'Willkommen am Feuerberg! Hier ist es so heiß, dass meine Esse von alleine brennt. Was ich schmiede, hält jeder Hitze stand. Auch der deines Geldbeutels, hoffe ich.',
+    news:()=>beaten('glutwurm')?'Der Glutwurm ist besiegt! Jetzt kann ich endlich in Ruhe am Lavasee Würstchen braten.':'Der Glutwurm schläft auf einer alten Truhe am Hang des Feuerbergs. Wenn er aufwacht, wird es heiß. Noch heißer, meine ich.'}};
 function trader(k){const tr=TRADERS[k],shop={t:'Waren ansehen',f:()=>openGear(k)};
-  say(tr.name,tr.hello(),[shop,{t:'Gibt es Neuigkeiten?',f:()=>say(tr.name,tr.news(),[shop,{t:'Auf Wiedersehen'}])},{t:'Auf Wiedersehen'}]);}
+  say(tr.name,tr.hello(),[...(tr.quest?tr.quest():[]),shop,{t:'Gibt es Neuigkeiten?',f:()=>say(tr.name,tr.news(),[shop,{t:'Auf Wiedersehen'}])},{t:'Auf Wiedersehen'}]);}
 const RIDDLES=[
   ['Je mehr du von mir machst, desto mehr lässt du hinter dir. Was bin ich?',['Schritte','Silbermünzen','Honigkuchen'],0],
   ['Ich laufe, doch ich gehe nie. Ich habe eine Mündung, doch spreche nie, und ein Bett, doch schlafe nie. Was bin ich?',['Ein Wolf','Ein Fluss','Torvald'],1],
@@ -1475,7 +1588,12 @@ const ET={
   robber:{hp:85,dmg:12,speed:3.8,walk:1.2,reach:1.8,rate:1.2,aggro:13,leash:24,xp:50,coin:1,silver:[3,5],r:.5,respawn:75,model:'robber',starY:2.35,barY:2.5},
   captain:{hp:320,dmg:17,speed:3.4,walk:1.1,reach:2.2,rate:1.4,aggro:14,leash:26,xp:190,coin:1,silver:[40,40],r:.8,heavy:true,boss:true,model:'captain',title:'Hauptmann Krähenbart',starY:2.35,barY:3.3},
   icewolf:{hp:80,dmg:13,speed:5,walk:1.5,reach:1.6,rate:1.05,aggro:12,leash:22,xp:55,coin:1,silver:[3,6],r:.6,beast:true,respawn:75,model:'icewolf',starY:1.4,barY:1.6},
-  alpha:{hp:400,dmg:21,speed:4.6,walk:1.4,reach:2.3,rate:1.2,aggro:14,leash:24,xp:270,coin:1,silver:[60,60],r:1,beast:true,heavy:true,boss:true,scale:1.6,model:'icewolf',title:'Frostzahn der Leitwolf',starY:1.4,barY:2.6}};
+  alpha:{hp:400,dmg:21,speed:4.6,walk:1.4,reach:2.3,rate:1.2,aggro:14,leash:24,xp:270,coin:1,silver:[60,60],r:1,beast:true,heavy:true,boss:true,scale:1.6,model:'icewolf',title:'Frostzahn der Leitwolf',starY:1.4,barY:2.6},
+  troll:{hp:150,dmg:18,speed:3,walk:1,reach:2.1,rate:1.5,aggro:12,leash:22,xp:75,coin:1,silver:[5,8],r:.8,heavy:true,respawn:90,model:'troll',starY:3,barY:3.3},
+  grumbold:{hp:650,dmg:27,speed:2.9,walk:.9,reach:2.6,rate:1.6,aggro:13,leash:22,xp:330,coin:1,silver:[70,70],r:1.2,heavy:true,boss:true,model:'grumbold',title:'Grumbold der Bergtroll',starY:4,barY:4.6},
+  salamander:{hp:115,dmg:16,speed:4.2,walk:1.3,reach:1.7,rate:1.1,aggro:12,leash:20,xp:70,coin:1,silver:[4,7],r:.7,beast:true,respawn:80,model:'lizard',starY:1.1,barY:1.3},
+  glutwurm:{hp:800,dmg:31,speed:3.6,walk:1.1,reach:2.8,rate:1.4,aggro:14,leash:22,xp:400,coin:1,silver:[90,90],r:1.5,beast:true,heavy:true,boss:true,scale:2.4,model:'lizard',title:'Der Glutwurm',starY:1.1,barY:3}};
+const TROLL_LOOK={skin:'#8fa35e',hair:'#3e4a26',beard:'#3e4a26',tunic:'#6b4a2e',pants:'#4a3a28',fur:'#5a4a36',trim:'#3e4a26',weapon:'hammer',girth:1.8,scale:1.4,bald:true};
 let enemies=[],respawns=[];
 function spawnEnemy(type,x,z){
   const d=ET[type];let m;
@@ -1484,6 +1602,9 @@ function spawnEnemy(type,x,z){
   else if(d.model==='crab')m=crabModel();
   else if(type==='raider')m=viking({tunic:'#4b4f55',pants:'#2f2f33',trim:'#7a7f86',helmet:'horn',helmetC:'#6e7378',beard:'#3b2a1e',hair:'#2b1d14',cape:'#2a2d33',fur:'#5d544b',shield:['#3a3d42','#8a8d91'],weapon:'axe',girth:1.2});
   else if(d.model==='robber')m=viking({tunic:'#2d3b33',pants:'#2a2622',trim:'#6b6e73',helmet:'plain',helmetC:'#55595e',beard:'#1c1612',hair:'#1c1612',cape:'#1c1c22',fur:'#3a3430',shield:['#1c1c22','#6b6e73'],weapon:'axe',girth:1.2});
+  else if(d.model==='troll')m=viking(TROLL_LOOK);
+  else if(d.model==='grumbold')m=viking(Object.assign({},TROLL_LOOK,{skin:'#7d9450',cape:'#4a3a28',girth:2.1,scale:1.9}));
+  else if(d.model==='lizard')m=lizardModel();
   else if(d.model==='captain')m=viking({tunic:'#1f2a24',pants:'#1c1c22',trim:'#a33a2a',helmet:'wing',helmetC:'#2a2d33',wingC:'#15151a',beard:'#15151a',hair:'#15151a',cape:'#15151a',fur:'#2a2622',shield:['#15151a','#a33a2a'],weapon:'axe',girth:1.5,scale:1.3});
   else m=viking({tunic:'#3a3f46',pants:'#26262a',trim:'#a33a2a',helmet:'horn',helmetC:'#4d5156',beard:'#9aa0a6',hair:'#5a5f66',cape:'#5b1f1f',fur:'#3a3430',shield:['#5b1f1f','#26262a'],weapon:'axe',girth:1.5,scale:1.35});
   if(d.scale)m.g.scale.setScalar(d.scale);
@@ -1495,7 +1616,7 @@ function spawnEnemy(type,x,z){
   enemies.push(e);return e;
 }
 function removeEnemy(e){scene.remove(e.m.g);e.bar.remove();e.gone=true;}
-function spawnIslandEnemies(){for(const I of ISLANDS)for(const s of I.spawns){if(ET[s.type].boss&&Q.sea.b.includes(s.type))continue;spawnEnemy(s.type,s.x,s.z);}}
+function spawnIslandEnemies(){for(const I of ISLANDS)for(const s of I.spawns){if(ET[s.type].boss&&Q.sea.b.includes(s.type))continue;if(s.type==='grumbold'&&trollPeace())continue;spawnEnemy(s.type,s.x,s.z);}}
 function spawnWolves(){for(const d of DENS)for(let i=0;i<3;i++)spawnEnemy('wolf',d.x+Math.cos(i*2.1)*2.5,d.z+Math.sin(i*2.1)*2.5);}
 function spawnRaiders(){
   const isRaid=e=>e.type==='raider'||e.type==='boss';
@@ -1551,6 +1672,210 @@ function updateEnemy(e,dt,t){
   else{animHuman(e.m,amt,e.ph,e.anim>0);if(e.anim>0){const k=1-e.anim/.35;e.m.armR.rotation.x=lerp(-2.7,-.5,ease(k));}else e.m.armR.rotation.x=lerp(e.m.armR.rotation.x,Math.sin(e.ph)*.6*amt,.2);}
 }
 
+/* ---------------- island quests ---------------- */
+const ISL=id=>ISLANDS.find(I=>I.id===id);
+const fmtT=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+const trollPeace=()=>Q.troll.s>=1&&Q.troll.s<=3;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// where Eira is: an island id, 'fjordheim', or null at sea
+function hereId(){if(SAIL.on)return null;const I=isleOf(P.pos.x,P.pos.z);return I?I.id:Math.hypot(P.pos.x,P.pos.z)<110?'fjordheim':null;}
+// a quest target: the spot itself when Eira is on that island, otherwise its pier
+function tgt(isle,pos){if(hereId()===isle&&pos)return pos;const d=dockById(isle);return {x:d.bx,z:d.bz};}
+const spotOr=(I,p,k=8)=>p||{x:I.yard.x+I.px*k,z:I.yard.z+I.pz*k};
+const RAVEN_WANTS=[{id:'amber',n:'Bernstein',isle:'bernstein'},{id:'ice',n:'Eiskristall',isle:'frost'},{id:'glut',n:'Glutstein',isle:'glutholm'}];
+RAVEN_WANTS[0].pos=spotOr(ISL('bernstein'),ISL('bernstein').amber);RAVEN_WANTS[1].pos=spotOr(ISL('frost'),ISL('frost').ice);RAVEN_WANTS[2].pos=spotOr(ISL('glutholm'),ISL('glutholm').obsidian);
+
+// things to pick up for quests; each only shows while its quest needs it
+const QPICK=[];
+function pickRing(g){const ring=new T.Mesh(new T.RingGeometry(.8,1,28),new T.MeshBasicMaterial({color:'#ffd34a',transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);return ring;}
+function addPick(x,z,model,cond,take,bob=true){const g=new T.Group();g.add(model);const ring=pickRing(g);g.position.set(x,groundH(x,z),z);g.visible=false;scene.add(g);
+  const p={x,z,g,model,ring,cond,take,bob,y0:model.position.y};QPICK.push(p);return p;}
+const glassM=new T.MeshPhongMaterial({color:'#5fd0a0',emissive:'#1a5a40',transparent:true,opacity:.8,shininess:120});
+function floatModel(){const g=new T.Group();g.add(new T.Mesh(new T.SphereGeometry(.3,16,12),glassM));for(const r of[0,1.57]){const t=mesh(new T.TorusGeometry(.31,.02,5,20),'#c9b58a');t.rotation.y=r;g.add(t);}g.position.y=.45;return g;}
+function shinyModel(kind){const g=new T.Group();
+  if(kind==='amber'){const m=mesh(new T.OctahedronGeometry(.32,0),amberMat);m.scale.y=1.3;g.add(m);}
+  else if(kind==='ice'){for(let j=0;j<3;j++){const c=mesh(new T.ConeGeometry(.12,.6+j*.12,5),iceMat,(j-1)*.14,0,(j%2)*.1);c.rotation.z=(j-1)*.3;g.add(c);}}
+  else{const m=mesh(new T.DodecahedronGeometry(.3,0),M('#3a1a12',{emissive:'#b8420e'}));g.add(m);}
+  g.position.y=.55;return g;}
+{const I=ISL('bernstein');(I.floats||[]).forEach((p,i)=>addPick(p.x,p.z,floatModel(),()=>Q.floats.s===1&&!Q.floats.got.includes(i),()=>{
+  Q.floats.got.push(i);sfx('coin');floatText(p.x,groundH(p.x,p.z)+1.4,p.z,'Glaskugel!','big');const n=Q.floats.got.length;
+  if(n>=3){Q.floats.s=2;toast('Alle Glaskugeln gefunden','Bring sie zu Arne dem Fischer.');}else toast('Glaskugel '+n+' von 3','Arne wird sich freuen.');save();}));}
+for(const w of RAVEN_WANTS)addPick(w.pos.x,w.pos.z,shinyModel(w.id),()=>Q.raven.s===1&&!Q.raven.got.includes(w.id),()=>{
+  Q.raven.got.push(w.id);sfx('coin');floatText(w.pos.x,groundH(w.pos.x,w.pos.z)+1.4,w.pos.z,w.n+'!','big');
+  const m=RAVEN_WANTS.filter(r=>!Q.raven.got.includes(r.id));
+  if(!m.length){Q.raven.s=2;toast('Drei glänzende Schätze','Bring sie zum Raben auf Rabenfels.');}else toast(w.n+' gefunden','Der Rabe will noch: '+m.map(r=>r.n).join(', ')+'.');save();});
+{const I=ISL('rabenfels'),p=spotOr(I,I.dig,10),g=new T.Group();
+  const mound=mesh(new T.SphereGeometry(.7,12,8),'#6b5236',0,0,0);mound.scale.y=.3;g.add(mound);
+  for(const s of[-1,1]){const st=mesh(new T.CylinderGeometry(.04,.04,1.3,5),'#5a3d24',0,.2,0);st.rotation.set(Math.PI/2,0,s*.8);st.rotation.order='YXZ';st.rotation.y=s*.8;g.add(st);}
+  addPick(p.x,p.z,g,()=>Q.raven.s===3,()=>{Q.raven.s=4;fxDust(p.x,groundH(p.x,p.z),p.z,20);sfx('level');floatText(p.x,groundH(p.x,p.z)+1.6,p.z,'Krähenbarts Schatz!','big');
+    giveItem('rabenmantel');P.coins+=60;questDone('Schätze für den Raben','Eira gräbt Krähenbarts Rabenmantel und 60 Silber aus. Der Mantel liegt im Rucksack.',140);},false);}
+{const I=ISL('glutholm'),p=spotOr(I,I.ember,6),g=new T.Group();
+  const bowl=mesh(new T.SphereGeometry(.32,12,6,0,Math.PI*2,Math.PI/2,Math.PI/2),'#5a5a60');g.add(bowl);
+  const coal=new T.Mesh(new T.SphereGeometry(.22,10,8),new T.MeshBasicMaterial({color:'#ffa040'}));coal.scale.y=.5;g.add(coal);g.position.y=.35;
+  addPick(p.x,p.z,g,()=>Q.fire.s===1,()=>{Q.fire.s=2;Q.fire.t=180;sfx('quest');fxSparkle(p.x,groundH(p.x,p.z)+1,p.z,30,COL.ember,3);
+    toast('Die Glut glüht!','Schnell zu Hrolf nach Frostholm! In 3 Minuten ist sie erloschen.');save();},false);}
+const emberOrb=new T.Mesh(new T.SphereGeometry(.15,12,8),new T.MeshBasicMaterial({color:'#ffb060'}));emberOrb.visible=false;scene.add(emberOrb);
+const lavaC=new T.Color();
+function updateQuests(dt,t){
+  for(const p of QPICK){const v=p.cond();if(p.g.visible!==v)p.g.visible=v;if(!v)continue;
+    if(p.bob){p.model.rotation.y+=dt*1.6;p.model.position.y=p.y0+Math.sin(t*2.2+p.x)*.1;}p.ring.material.opacity=.4+Math.sin(t*4)*.25;
+    if(mode==='play'&&P.alive&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<1.5)p.take();}
+  if(Q.fire.s===2){if(mode==='play'||mode==='sail'){Q.fire.t-=dt;if(Q.fire.t<=0){Q.fire.s=1;Q.fire.t=0;sfx('hurt');toast('Die Glut ist erloschen','Hol neue Glut am Lavasee auf Glutholm, und dann schnell zu Hrolf.');save();}}
+    const a=P.face+Math.PI/2;emberOrb.position.set(P.pos.x+Math.sin(a)*.42,P.pos.y+.95+Math.sin(t*5)*.03,P.pos.z+Math.cos(a)*.42);
+    if(Math.random()<dt*10)glow.emit(emberOrb.position.x,emberOrb.position.y,emberOrb.position.z,R()*.3,.6+rnd(),R()*.3,.5,.1,.03,1,COL.ember,-.3,.5);}
+  emberOrb.visible=Q.fire.s===2&&mode!=='title';
+  lavaMat.color.copy(lavaC.setHSL(.045+Math.sin(t*1.7)*.012,1,.47+Math.sin(t*2.3)*.05));
+  if(mode==='play'&&P.alive){let hot=false;for(const l of LAVA)if(Math.hypot(P.pos.x-l.x,P.pos.z-l.z)<l.r-.15)hot=true;
+    P.lavaT=(P.lavaT||0)-dt;if(hot&&P.lavaT<=0){P.lavaT=.5;hurtPlayer(9);if(!P.lavaWarn){P.lavaWarn=1;toast('Autsch, heiß!','Lava verbrennt die Füße. Bleib am Rand der Lavaseen.');}}}
+}
+
+// Arne's glass floats (Bernsteinholm)
+const arneOld=npcs.arne.act;
+npcs.arne.marker=()=>Q.floats.s===0?'!':Q.floats.s===2||(Q.troll.s===1&&!Q.troll.fish&&Q.floats.s===3)?'?':'';
+npcs.arne.act=()=>{const f=Q.floats;
+  if(f.s===0)return say('Arne der Fischer','Oh je, oh je! Der Sturm letzte Nacht hat drei Glaskugeln von meinem Netz gerissen. Ohne Schwimmer sinkt das Netz wie ein Stein! Zwei sind bestimmt irgendwo am Strand angespült. Aber die dritte... die hat die Königskrabbe in ihr Nest geschleppt. Sie sammelt alles, was glänzt.',[
+    {t:'Ich finde deine Glaskugeln.',f:()=>{f.s=1;f.got=[];questStart('Arnes Glaskugeln','Finde 3 grüne Glaskugeln auf Bernsteinholm. Eine liegt im Nest der Königskrabbe.');}},{t:'Später vielleicht.'}]);
+  if(f.s===1)return say('Arne der Fischer',`Hast du sie? Das sind ${f.got.length} von 3. Zwei am Strand, eine bei der Königskrabbe. Pass auf ihre Scheren auf!`+(Q.troll.s===1?' Und ein Fisch für einen Troll? Erst meine Glaskugeln, dann reden wir über Fisch!':''));
+  if(f.s===2)return say('Arne der Fischer','Meine Glaskugeln! Alle drei! Jetzt fange ich wieder Fische statt nasser Füße. Hier, nimm diesen Ring. Ich habe ihn in einem Fisch gefunden. Ehrlich! Und wenn du mal einen richtig großen Fisch brauchst, sag Bescheid.',[
+    {t:'Danke, Arne!',f:()=>{f.s=3;P.coins+=20;giveItem('perlenring');questDone('Arnes Glaskugeln','Du erhältst einen Perlenring und 20 Silber.',90);}}]);
+  if(Q.troll.s===1&&!Q.troll.fish)return say('Arne der Fischer','Einen großen Fisch? Für einen hungrigen Troll? Für meine Retterin mache ich alles! Nimm meinen Räucherlachs. Der größte, den ich je gefangen habe. Fast so groß wie Torvald.',[
+    {t:'Danke! Grumbold wird sich freuen.',f:()=>{Q.troll.fish=true;sfx('coin');toast('Räucherlachs erhalten','Bring ihn zusammen mit 5 Honigkuchen zu Grumbold in den Trollwald.');save();}}]);
+  return arneOld();
+};
+
+// the raven of Rabenfels wants shiny things from three islands
+npcs.rabe.marker=()=>Q.raven.s===0?'!':Q.raven.s===2?'?':'';
+npcs.rabe.act=()=>{const r=Q.raven;
+  if(r.s===0)return say('Der Rabe','Krah! Du! Du siehst klug aus. Krah! Ich mag Glänzendes. Bring mir drei glänzende Schätze: einen Bernstein von Bernsteinholm, einen Eiskristall von Frostholm und einen Glutstein von Glutholm. Dafür verrate ich dir ein Geheimnis. Krähenbarts Geheimnis! Krah!',[
+    {t:'Abgemacht, Rabe.',f:()=>{r.s=1;r.got=[];questStart('Schätze für den Raben','Bring dem Raben einen Bernstein (Bernsteinholm), einen Eiskristall (Frostholm) und einen Glutstein (Glutholm).');}},{t:'Ich rede nicht mit Vögeln.'}]);
+  if(r.s===1){const m=RAVEN_WANTS.filter(w=>!r.got.includes(w.id)).map(w=>w.n+' von '+ISL(w.isle).name);return say('Der Rabe','Krah! Noch nicht alles! Mir fehlt noch: '+m.join(', ')+'. Krah!');}
+  if(r.s===2)return say('Der Rabe','Krah! Glänzend! Glänzend! GLÄNZEND! Ein guter Handel. Hör zu, Geheimnis: Krähenbart hat seine beste Beute vergraben. Oben zwischen den Felsen, wo ein Kreuz aus Stöcken liegt. Grab da! Krah!',[
+    {t:'Danke, Rabe!',f:()=>{r.s=3;toast('Das Geheimnis des Raben','Suche das Kreuz aus Stöcken auf Rabenfels und grab dort.');save();}}]);
+  if(r.s===3)return say('Der Rabe','Krah! Zwischen den Felsen! Kreuz aus Stöcken! Grab! Krah!');
+  return say('Der Rabe',pick(['Krah! Mein Bernstein glänzt am schönsten. Krah!','Krah! Yrsa ist neidisch auf meinen Schatz. Krah!','Krah! Keine Geheimnisse mehr. Na gut, eins: Torvald hat Angst vor Schafen. Krah!']));
+};
+
+// Hrolf's frost fire needs embers from Glutholm, fast
+npcs.hrolf.marker=()=>Q.fire.s===0?'!':Q.fire.s===2?'?':'';
+TRADERS.hrolf.quest=()=>{
+  if(Q.fire.s===0)return [{t:'Warum ist deine Esse so kalt?',f:()=>say('Hrolf Frostbart','Ach, Kleine. Das Frostfeuer ist erloschen, zum ersten Mal seit hundert Jahren. Mein Großvater hat es mit Glut aus dem Feuerberg von Glutholm entzündet. Ohne Frostfeuer kann ich keine Meisterstücke schmieden. Hol mir frische Glut vom Lavasee, aber sei schnell: Glut hält nur ein paar Minuten, dann ist sie kalt wie mein Bart.',[
+    {t:'Ich hole dir die Glut!',f:()=>{Q.fire.s=1;questStart('Das Frostfeuer','Hol Glut vom Lavasee auf Glutholm und bring sie schnell zu Hrolf nach Frostholm.');}},{t:'Vielleicht später.'}])}];
+  if(Q.fire.s===1)return [{t:'Wo finde ich die Glut?',f:()=>say('Hrolf Frostbart','Auf Glutholm, am Lavasee nicht weit vom Handelsplatz. Da steht meine alte Glutschale. Nimm sie und dann nichts wie zurück! Wenn die Glut erlischt, musst du neue holen.')}];
+  if(Q.fire.s===2)return [{t:'Hier ist die Glut!',f:()=>{Q.fire.s=3;Q.fire.t=0;sfx('level');fxSparkle(P.pos.x,P.pos.y+1.5,P.pos.z,50,COL.frost,4);
+    say('Hrolf Frostbart','Sie glüht noch! Bei meinem Bart, du bist schneller als ein Eiswolf! *FUMP* Das Frostfeuer brennt wieder, blau und heiß. Und weil du es warst, schmiede ich dir als Erstes etwas ganz Besonderes: die Frostglutklinge!',[
+      {t:'Danke, Hrolf!',f:()=>{giveItem('frostglutklinge','better');questDone('Das Frostfeuer','Hrolf schmiedet dir die Frostglutklinge.',170);}}]);}}];
+  return [];
+};
+
+// Grumbold's hunger: feed the troll, or fight him
+function syncTrollNPC(){const n=grumNPC;if(!n)return;const on=trollPeace();n.h.g.visible=on;
+  if(on&&!n.sol)n.sol=addSolid(n.pos.x,n.pos.z,1.2);if(!on&&n.sol){const i=solids.indexOf(n.sol);if(i>=0)solids.splice(i,1);n.sol=null;}
+  if(on){for(const e of enemies)if(e.type==='grumbold')removeEnemy(e);enemies=enemies.filter(e=>!e.gone);}}
+function syncQuests(){for(const I of ISLANDS)I.rune.mat.color.set(Q.runes.lit.includes(I.id)?'#8ff0ff':'#47525c');syncTrollNPC();}
+let grumNPC=null;
+{const I=ISL('trollwald'),yd=I.yard;
+  addNPC('knurz','Knurz der Trollbub',I.kp.x,I.kp.z,{skin:'#9ab36a',hair:'#3e4a26',tunic:'#6b4a2e',pants:'#4a3a28',fur:'#5a4a36',cheeks:true,scale:.72,girth:1.35,bald:true},{face:faceTo(I.kp.x,I.kp.z,yd.x,yd.z),
+    marker:()=>Q.troll.s===0&&!beaten('grumbold')?'!':'',act:knurzTalk});
+  grumNPC=addNPC('grumbold','Grumbold der Bergtroll',I.grum.x,I.grum.z,Object.assign({},TROLL_LOOK,{skin:'#7d9450',cape:'#4a3a28',girth:2.1,scale:1.9,weapon:null}),{face:I.grum.face,solid:false,talkR:3.6,
+    off:()=>!trollPeace(),marker:()=>Q.troll.s===1&&P.cakes>=5&&Q.troll.fish?'?':'',act:grumboldTalk});
+  grumNPC.h.g.visible=false;}
+function knurzTalk(){const tr=Q.troll,feed=()=>{tr.s=1;syncQuests();sfx('idea');flash('idea');questStart('Grumbolds Hunger','Bring Grumbold 5 Honigkuchen und einen großen Fisch. Vielleicht hat Arne auf Bernsteinholm einen.');};
+  if(beaten('grumbold')&&tr.s!==3)return say('Knurz der Trollbub','Papa ist weg... Er war grummelig, aber er war mein Papa. *schnief* Vielleicht kommt er wieder, wenn er nicht mehr so grummelig ist.');
+  if(tr.s===0)return say('Knurz der Trollbub','Hallo, kleine Menschin! Ich bin Knurz. Mein Papa ist Grumbold, der Bergtroll. Alle haben Angst vor ihm, weil er so grummelig ist. Aber eigentlich hat er nur Hunger! Seit der Lachsbach ausgetrocknet ist, knurrt sein Bauch lauter als er selbst. Er mag Honigkuchen. Und Fisch. Ganz viel Fisch.',[
+    {t:'Ich bringe deinem Papa etwas zu essen.',f:feed},
+    {t:'Ein Troll ist ein Troll. Ich verjage ihn.',f:()=>{tr.s=9;save();say('Knurz der Trollbub','Nein! Bitte nicht! Papa ist nicht böse, nur hungrig! *Knurz versteckt sich schniefend hinter einem Fass*');}},
+    {t:'Ich denke darüber nach.'}]);
+  if(tr.s===1)return say('Knurz der Trollbub',`Fünf Honigkuchen und ein großer Fisch! Du hast ${Math.min(5,P.cakes)} von 5 Honigkuchen${tr.fish?' und einen Fisch':''}. Papa sitzt vor seinem Steinbogen und wartet. Er tut dir nichts, versprochen.`);
+  if(tr.s===3)return say('Knurz der Trollbub','Papa ist so glücklich! Heute Morgen hat er gesummt. Es klang wie ein Erdrutsch, aber wie ein fröhlicher. Danke, Eira!');
+  return say('Knurz der Trollbub','Bitte tu Papa nicht weh... Er hat doch nur Hunger.',[{t:'Na gut. Ich bringe ihm doch etwas zu essen.',f:feed},{t:'Tut mir leid, Knurz.'}]);
+}
+function grumboldTalk(){const tr=Q.troll;
+  if(tr.s===3)return say('Grumbold der Bergtroll',pick(['GRUMBOLD SATT. GRUMBOLD GLÜCKLICH. Grumbold macht vielleicht Mittagsschlaf. Drei Wochen.','Kleine Menschin klug. Klüger als Troll. Fast so klug wie Knurz.','Truhe? Truhe gehört dir. Grumbold braucht nur Honigkuchen.']));
+  if(P.cakes>=5&&tr.fish)return say('Grumbold der Bergtroll','GRRR... Was riecht da so gut? Honigkuchen? FISCH?',[{t:'Das ist alles für dich, Grumbold!',f:()=>{P.cakes-=5;tr.fish=false;tr.s=3;sfx('quest');const p=grumNPC.pos;fxSparkle(p.x,p.y+3,p.z,40,COL.coin,3);
+    say('Grumbold der Bergtroll','*MAMPF* *SCHMATZ* *MAMPF* ... MMMH! Grumbold nicht mehr grummelig! Kleine Menschin gut! Hier, nimm Grumbolds Glückszahn. Und die Truhe hinter Grumbold gehört jetzt dir.',[
+      {t:'Guten Appetit, Grumbold!',f:()=>{giveItem('trollzahn');P.coins+=30;questDone('Grumbolds Hunger','Grumbold schenkt dir seinen Glückszahn (Amulett im Rucksack) und 30 Silber.',220);}}]);}}]);
+  return say('Grumbold der Bergtroll',`GRRRUMMMBL... Grumbold hat HUNGER. Bring Essen. Fünf Honigkuchen (du hast ${P.cakes}) und einen großen Fisch${tr.fish?' (den hast du schon)':''}. Dann Grumbold nicht mehr grummelig.`);
+}
+
+// Gunnhild's five sister stones, one on every island
+const RIDDLES2={
+  bernstein:['Ich habe Zähne, aber ich beiße nie. Was bin ich?',['Ein Kamm','Ein Wolf','Ein Troll'],0],
+  rabenfels:['Was wird nasser, je mehr es trocknet?',['Ein Segel','Ein Handtuch','Ein Fisch'],1],
+  frost:['Ich habe Wälder ohne Bäume, Flüsse ohne Wasser und Städte ohne Häuser. Was bin ich?',['Ein Traum','Ein Nebel','Eine Landkarte'],2],
+  trollwald:['Je mehr man von mir wegnimmt, desto größer werde ich. Was bin ich?',['Ein Loch','Ein Berg','Ein Bart'],0],
+  glutholm:['Ich spreche ohne Mund und antworte dir in den Bergen. Was bin ich?',['Der Wind','Das Echo','Ein Rabe'],1]};
+function runeStone(I){
+  if(Q.runes.lit.includes(I.id))return say('Schwesterstein','Der Stein leuchtet hell und summt zufrieden. Irgendwo weit weg summt ein anderer Stein mit.');
+  if(Q.runes.s!==1)return say('Schwesterstein','Ein alter Runenstein. Er sieht aus wie der auf Gunnhilds Hügel, nur kleiner. Die Runen sind dunkel, als würde der Stein schlafen.');
+  const [q,opts,ok]=RIDDLES2[I.id];
+  say('Schwesterstein auf '+I.name,q,opts.map((t,i)=>({t,f:()=>{
+    if(i!==ok)return say('Schwesterstein','Die Runen bleiben dunkel. Das ist es nicht. Denk noch einmal nach.',[{t:'Noch einmal versuchen',f:()=>runeStone(I)},{t:'Weggehen'}]);
+    Q.runes.lit.push(I.id);I.rune.mat.color.set('#8ff0ff');sfx('quest');const r=I.rune,y=groundH(r.x,r.z);fxSparkle(r.x,y+2,r.z,40,COL.idea,4);floatText(r.x,y+3,r.z,'Der Stein erwacht!','big');
+    const n=Q.runes.lit.length;if(n>=ISLANDS.length){Q.runes.s=2;toast('Alle Schwestersteine leuchten!','Kehre zu Gunnhild nach Fjordheim zurück.');}else toast('Ein Schwesterstein erwacht',n+' von '+ISLANDS.length+' Steinen leuchten.');save();}})));
+}
+for(const I of ISLANDS){const r=I.rune;addStatic({key:'rs_'+I.id,name:'Schwesterstein',pos:new T.Vector3(r.x,groundH(r.x,r.z),r.z),yOff:3,talkR:2.8,ptxt:'Schwesterstein berühren',
+  marker:()=>Q.runes.s===1&&!Q.runes.lit.includes(I.id)?'?':'',act(){runeStone(I);}});}
+{const g=npcs.gunnhild,gAct=g.act,gMk=g.marker,ready=()=>Q.riddle.s===3&&Q.sea.v.length>0;
+  g.marker=()=>gMk()||(ready()&&Q.runes.s===0?'!':Q.runes.s===2?'?':'');
+  g.act=()=>{const r=Q.runes;
+    if(Q.riddle.s!==3)return gAct();
+    if(r.s===0&&!ready())return launched?say('Gunnhild die Seherin','Die Knochen flüstern von fernen Inseln, Kind. Segle hinaus und sieh sie dir an. Dann komm wieder zu mir.'):gAct();
+    if(r.s===0)return say('Gunnhild die Seherin','Eira, mein Kind! Du warst auf den anderen Inseln? Dann hör gut zu. Auf jeder der fünf Inseln steht ein Schwesterstein meines Runensteins. Sie schlafen seit hundert Jahren. Wecke sie alle mit deinem klugen Kopf, und ich zeige dir, was die Rune der Einsicht wirklich kann.',[
+      {t:'Fünf Steine, fünf Rätsel. Ich mache es!',f:()=>{r.s=1;r.lit=[];questStart('Die fünf Schwestersteine','Wecke die Schwestersteine auf allen fünf Inseln, indem du ihre Rätsel löst.');}},{t:'Später.'}]);
+    if(r.s===1)return say('Gunnhild die Seherin',`Die Knochen sagen: ${r.lit.length} von ${ISLANDS.length} Steinen leuchten schon. Die Steine stehen meist ein Stück hinter den Handelsplätzen, auf einer Anhöhe.`);
+    if(r.s===2)return say('Gunnhild die Seherin','Ich spüre es bis hier oben! Alle fünf Steine leuchten und singen zusammen. Nimm diese Klinge, in die ich die Runen aller Inseln geritzt habe. Und deine Rune der Einsicht ist jetzt stärker: Dein Geistesblitz lädt schneller, reicht weiter und trifft doppelt so hart.',[
+      {t:'Danke, Gunnhild!',f:()=>{r.s=3;giveItem('runenklinge','better');questDone('Die fünf Schwestersteine','Du erhältst die Runenklinge. Dein Geistesblitz ist jetzt viel stärker.',300);}}]);
+    return say('Gunnhild die Seherin','Hörst du das Summen? Fünf Steine, die zusammen singen. Ich habe es nie gehört, bevor du kamst.');
+  };}
+
+// HUD lines for the island quests
+function questEntries2(L){
+  const f=Q.floats,r=Q.raven,fi=Q.fire,tr=Q.troll,ru=Q.runes,B=ISL('bernstein');
+  if(f.s===1){const rem=(B.floats||[]).filter((p,i)=>!f.got.includes(i));let b=rem[0];for(const p of rem)if(Math.hypot(p.x-P.pos.x,p.z-P.pos.z)<Math.hypot(b.x-P.pos.x,b.z-P.pos.z))b=p;
+    L.push(['Arnes Glaskugeln',`Finde Arnes Glaskugeln auf Bernsteinholm (${f.got.length}/3)`,b?tgt('bernstein',b):null]);}
+  if(f.s===2)L.push(['Arnes Glaskugeln','Bring die Glaskugeln zu Arne auf Bernsteinholm',tgt('bernstein',npcs.arne.pos)]);
+  if(r.s===1){const m=RAVEN_WANTS.filter(w=>!r.got.includes(w.id)),w=m.find(w=>w.isle===hereId())||m[0];
+    L.push(['Schätze für den Raben','Bring dem Raben: '+m.map(w=>w.n).join(', '),tgt(w.isle,w.pos)]);}
+  if(r.s===2)L.push(['Schätze für den Raben','Bring die Schätze zum Raben auf Rabenfels',tgt('rabenfels',npcs.rabe.pos)]);
+  if(r.s===3)L.push(['Schätze für den Raben','Grab Krähenbarts Beute auf Rabenfels aus',tgt('rabenfels',spotOr(ISL('rabenfels'),ISL('rabenfels').dig,10))]);
+  if(fi.s===1)L.push(['Das Frostfeuer','Hol Glut vom Lavasee auf Glutholm',tgt('glutholm',spotOr(ISL('glutholm'),ISL('glutholm').ember,6))]);
+  if(fi.s===2)L.push(['Das Frostfeuer',`Schnell! Bring die Glut zu Hrolf nach Frostholm (${fmtT(fi.t)})`,tgt('frost',npcs.hrolf.pos)]);
+  if(tr.s===1)L.push(['Grumbolds Hunger',`Bring Grumbold 5 Honigkuchen (${Math.min(5,P.cakes)}/5) und einen großen Fisch${tr.fish?' ✓':' (Arne)'}`,!tr.fish?tgt('bernstein',npcs.arne.pos):P.cakes>=5?tgt('trollwald',grumNPC.pos):null]);
+  if(tr.s===9&&!beaten('grumbold'))L.push(['Grumbold der Bergtroll','Besiege Grumbold im Trollwald',tgt('trollwald',ISL('trollwald').grum)]);
+  if(ru.s===1){const un=ISLANDS.filter(I=>!ru.lit.includes(I.id));let I=un.find(I=>I.id===hereId());
+    if(!I){I=un[0];for(const J of un)if(Math.hypot(J.x-P.pos.x,J.z-P.pos.z)<Math.hypot(I.x-P.pos.x,I.z-P.pos.z))I=J;}
+    L.push(['Die fünf Schwestersteine',`Wecke die Schwestersteine (${ru.lit.length}/${ISLANDS.length})`,tgt(I.id,I.rune)]);}
+  if(ru.s===2)L.push(['Die fünf Schwestersteine','Kehre zu Gunnhild nach Fjordheim zurück',tgt('fjordheim',npcs.gunnhild.pos)]);
+}
+
+// the journal lists every quest with its steps
+const QUESTS=[
+  {n:'Fest im Schlamm',w:'Fjordheim',st:()=>Q.mud.s===0?0:Q.mud.s>=4?2:1,steps:()=>[['Sprich mit Torvald am Strand',Q.mud.s>=2],[`Finde 3 Kiefernstämme (${Math.min(3,Q.mud.logs)}/3)`,Q.mud.s>=3],['Leg die Stämme unter das Schiff',Q.mud.s>=4]]},
+  {n:'Die Wölfe im Kiefernwald',w:'Fjordheim',st:()=>Q.wolves.s===0?0:Q.wolves.s>=3?2:1,steps:()=>[[`Verjage 4 Wölfe (${Math.min(4,Q.wolves.k)}/4)`,Q.wolves.s>=2],['Kehre zu Asta zurück',Q.wolves.s>=3]]},
+  {n:'Die Rätsel des Runensteins',w:'Fjordheim',st:()=>Q.riddle.s===0?0:Q.riddle.s>=3?2:1,steps:()=>[[`Löse die Rätsel des Runensteins (${Q.riddle.step}/3)`,Q.riddle.s>=2],['Kehre zu Gunnhild zurück',Q.riddle.s>=3]]},
+  {n:'Die grauen Segel',w:'Fjordheim',st:()=>Q.raid.s===0?0:Q.raid.s>=3?2:1,steps:()=>[[`Besiege die Plünderer (${Math.min(3,Q.raid.k)}/3)`,Q.raid.k>=3||Q.raid.s>=2],['Besiege Grimkel Eisenbart',Q.raid.boss||Q.raid.s>=2],['Kehre zu Häuptling Bjarke zurück',Q.raid.s>=3]]},
+  {n:'Die Inseln im Fjord',w:'Auf See',st:()=>!launched?0:ISLANDS.every(I=>Q.sea.v.includes(I.id))?2:1,steps:()=>ISLANDS.map(I=>['Segle nach '+I.name,Q.sea.v.includes(I.id)])},
+  {n:'Schätze der Inseln',w:'Alle Inseln',st:()=>!Q.sea.v.length?0:Q.sea.c.length>=ISLANDS.length?2:1,steps:()=>ISLANDS.map(I=>['Schatztruhe auf '+(Q.sea.v.includes(I.id)?I.name:'einer unbekannten Insel'),Q.sea.c.includes(I.id)])},
+  {n:'Arnes Glaskugeln',w:'Bernsteinholm',st:()=>Q.floats.s===0?0:Q.floats.s>=3?2:1,steps:()=>[[`Finde Arnes Glaskugeln (${Q.floats.got.length}/3)`,Q.floats.s>=2],['Bring sie zu Arne',Q.floats.s>=3]]},
+  {n:'Schätze für den Raben',w:'Rabenfels',st:()=>Q.raven.s===0?0:Q.raven.s>=4?2:1,steps:()=>[...RAVEN_WANTS.map(w=>[w.n+' von '+ISL(w.isle).name,Q.raven.got.includes(w.id)||Q.raven.s>=2]),['Bring alles zum Raben',Q.raven.s>=3],['Grab Krähenbarts Beute aus',Q.raven.s>=4]]},
+  {n:'Das Frostfeuer',w:'Frostholm und Glutholm',st:()=>Q.fire.s===0?0:Q.fire.s>=3?2:1,steps:()=>[['Hol Glut vom Lavasee auf Glutholm',Q.fire.s>=2],['Bring sie zu Hrolf, bevor sie erlischt'+(Q.fire.s===2?' ('+fmtT(Q.fire.t)+')':''),Q.fire.s>=3]]},
+  {n:()=>Q.troll.s===3||(!beaten('grumbold')&&Q.troll.s!==9)?'Grumbolds Hunger':'Grumbold der Bergtroll',w:'Trollwald',st:()=>Q.troll.s===0&&!beaten('grumbold')?0:Q.troll.s===3||beaten('grumbold')?2:1,
+    steps:()=>Q.troll.s===9||(beaten('grumbold')&&Q.troll.s!==3)?[['Besiege Grumbold den Bergtroll',beaten('grumbold')]]:[['Sprich mit Knurz',true],[`Sammle 5 Honigkuchen (${Math.min(5,P.cakes)}/5)`,Q.troll.s>=3||P.cakes>=5],['Hol einen großen Fisch von Arne',Q.troll.fish||Q.troll.s>=3],['Bring Grumbold das Essen',Q.troll.s>=3]]},
+  {n:'Die fünf Schwestersteine',w:'Alle Inseln',st:()=>Q.runes.s===0?0:Q.runes.s>=3?2:1,steps:()=>[...ISLANDS.map(I=>['Schwesterstein auf '+I.name,Q.runes.lit.includes(I.id)]),['Kehre zu Gunnhild zurück',Q.runes.s>=3]]}];
+function renderJournal(){
+  const L=$('gearL'),R=$('gearR');L.textContent='';R.textContent='';
+  $('gearT').textContent='Tagebuch';$('gearCoins').textContent=P.coins;
+  const sub=$('gearSub');sub.textContent='Alle Aufgaben, die Eira angenommen hat. Ein goldenes ! über einem Kopf heißt: Hier gibt es eine neue Aufgabe.';sub.classList.remove('note');
+  $('gearStats').textContent='';$('gearLT').textContent='Aktive Aufgaben';$('gearRT').textContent='Erledigt';
+  const nm=q=>typeof q.n==='function'?q.n():q.n;let na=0,nd=0;
+  for(const q of QUESTS){const s=q.st();if(!s)continue;const d=document.createElement('div');d.className='jq'+(s===2?' done':'');
+    const w=document.createElement('span');w.className='sl';w.textContent=q.w;const b=document.createElement('b');b.textContent=nm(q);d.append(w,b);
+    if(s===1){const ul=document.createElement('ul');for(const [t,ok] of q.steps()){const li=document.createElement('li');if(ok)li.className='ok';li.textContent=t;ul.appendChild(li);}d.appendChild(ul);L.appendChild(d);na++;}
+    else{R.appendChild(d);nd++;}}
+  if(!na)L.appendChild(Object.assign(document.createElement('div'),{className:'empty-note',textContent:'Gerade keine offenen Aufgaben. Halte Ausschau nach einem goldenen ! über einem Kopf.'}));
+  if(!nd)R.appendChild(Object.assign(document.createElement('div'),{className:'empty-note',textContent:'Noch keine Aufgabe erledigt.'}));
+}
+
 /* ---------------- player actions ---------------- */
 function gainXP(n,p){
   P.xp+=n;if(p)floatText(p.x,p.y+2,p.z,'+'+n+' EP','xp');
@@ -1585,11 +1910,11 @@ function brightIdea(){
   if(mode!=='play'||!P.alive)return;
   if(!P.rune){floatText(P.pos.x,P.pos.y+2,P.pos.z,'Hmm... noch keine Idee','xp');return;}
   if(P.ideaCd>0)return;
-  P.ideaCd=12;sfx('idea');flash('idea');floatText(P.pos.x,P.pos.y+2.3,P.pos.z,'Geistesblitz!','big');
+  P.ideaCd=Q.runes.s>=3?7:12;sfx('idea');flash('idea');floatText(P.pos.x,P.pos.y+2.3,P.pos.z,'Geistesblitz!','big');
   if(!ideaFx){ideaFx=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshBasicMaterial({color:'#fff2a8',transparent:true,opacity:.5,depthWrite:false}));scene.add(ideaFx);}
   ideaFx.position.copy(P.pos);ideaFx.position.y+=1;ideaFx.userData.t=0;ideaFx.visible=true;fxSparkle(P.pos.x,P.pos.y+1.2,P.pos.z,60,COL.idea,7);
   for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.m.g.position.x-P.pos.x,e.m.g.position.z-P.pos.z);
-    if(d<9){e.stun=3.6;if(e.state==='idle')e.state='chase';damageEnemy(e,6+P.lvl*3,true);}}
+    if(d<(Q.runes.s>=3?12:9)){e.stun=3.6;if(e.state==='idle')e.state='chase';damageEnemy(e,(6+P.lvl*3)*(Q.runes.s>=3?2:1),true);}}
 }
 function eat(){
   if(mode!=='play'||!P.alive)return;
@@ -1700,7 +2025,7 @@ addEventListener('keydown',e=>{
   if(e.repeat&&!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return;
   keys[e.code]=true;
   if(!$('menu').hidden){if(e.code==='Escape'||e.code==='KeyP'){closeMenu();e.preventDefault();}return;}
-  if(!$('gear').hidden){if(e.code==='Escape'||e.code==='KeyI'){closeGear();e.preventDefault();}return;}
+  if(!$('gear').hidden){if(e.code==='Escape'||e.code==='KeyI'||e.code==='KeyJ'){closeGear();e.preventDefault();}return;}
   if(mode==='dialog'){
     const b=[...$('opts').children];const n=parseInt(e.key,10);
     if(n>=1&&n<=b.length){b[n-1].click();e.preventDefault();}
@@ -1711,6 +2036,7 @@ addEventListener('keydown',e=>{
   if(mode==='sail'){
     if(e.code==='KeyE'||e.code==='Enter')interact();
     else if(e.code==='KeyI')openGear();
+    else if(e.code==='KeyJ')openGear('journal');
     else if(e.code==='KeyM'){muted=!muted;toast(muted?'Ton aus':'Ton an');}
     else if(e.code==='Escape'||e.code==='KeyP'){openMenu();e.preventDefault();}
     if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
@@ -1720,6 +2046,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'||e.code==='KeyF'){attack();e.preventDefault();}
   else if(e.code==='KeyE'||e.code==='Enter')interact();
   else if(e.code==='KeyI')openGear();
+  else if(e.code==='KeyJ')openGear('journal');
   else if(e.code==='KeyQ')brightIdea();
   else if(e.code==='KeyR')eat();
   else if(e.code==='KeyM'){muted=!muted;toast(muted?'Ton aus':'Ton an');}
@@ -1805,6 +2132,8 @@ function compareNode(it){
 }
 function gearHead(t){const h=document.createElement('h3');h.textContent=t;return h;}
 function renderGear(){
+  $('bJournal').textContent=gearShop==='journal'?'Ausrüstung':'Tagebuch';
+  if(gearShop==='journal')return renderJournal();
   const tr=gearShop&&TRADERS[gearShop],L=$('gearL'),R=$('gearR');L.textContent='';R.textContent='';
   $('gearT').textContent=tr?tr.name:'Ausrüstung';$('gearCoins').textContent=P.coins;
   const sub=$('gearSub');sub.textContent=gearNote||(tr?'Kaufe neue Ausrüstung oder verkaufe, was du nicht mehr brauchst. Händler zahlen die Hälfte des Preises.':'Lege Waffen und Rüstung an. Neue Ausrüstung gibt es bei den Händlern auf jeder Insel.');sub.classList.toggle('note',!!gearNote);
@@ -1839,6 +2168,7 @@ function buy(id){const it=ITEMS[id];if(P.coins<it.price||owns(id))return;P.coins
   sfx('coin');gearNote='Gekauft: '+it.name+'. '+(free?'Eira hat es gleich angelegt.':'Es liegt jetzt im Rucksack.');save();}
 $('bGear').addEventListener('click',()=>{ac();openGear();});
 $('bGearClose').addEventListener('click',closeGear);
+$('bJournal').addEventListener('click',()=>{ac();gearShop=gearShop==='journal'?null:'journal';gearNote='';renderGear();$('gear').querySelector('.invbox').scrollTop=0;});
 function interact(){if(mode==='sail'){if(SAIL.near&&!SAIL.anim)dockAt(SAIL.near);return;}if(mode==='play'&&nearNPC){nearNPC.act();}}
 
 /* ---------------- save / load ---------------- */
@@ -1858,7 +2188,7 @@ function applyState(s){
   if(!g.weapon)g.weapon='holzschwert';
   P.gear=g;P.bag=(s.P.bag||[]).filter((id,i,a)=>ITEMS[id]&&a.indexOf(id)===i&&!Object.values(g).includes(id));dressPlayer();
   P.pos.set(s.P.x,walkH(s.P.x,s.P.z),s.P.z);if(P.hp<=0)P.hp=maxHP();P.hp=Math.min(P.hp,maxHP());
-  Q=Object.assign(Q,s.Q);Q.sea=Object.assign({v:[],c:[],b:[]},Q.sea);playTime=s.time||0;won=!!s.won;
+  Q=Object.assign(Q,s.Q);Q.sea=Object.assign({v:[],c:[],b:[]},Q.sea);Q.raven.got=Q.raven.got||[];Q.floats.got=Q.floats.got||[];Q.runes.lit=Q.runes.lit||[];playTime=s.time||0;won=!!s.won;
   for(const c of coinMeshes)if((s.coins||[]).includes(c.id)){c.taken=true;c.g.visible=false;}
   if(Q.mud.s===2)spawnLogs(s.logs||[]);
   if(Q.mud.s===3)spawnLogs([0,1,2]);
@@ -1868,7 +2198,7 @@ function applyState(s){
   if(Q.raid.s===1){Q.raid.k=0;Q.raid.boss=false;spawnRaiders();}
   for(const c of CHESTS)if(Q.sea.c.includes(c.id)){c.open=true;c.lid.rotation.x=-1.9;}
   for(const e of enemies)if(e.d.boss&&Q.sea.b.includes(e.type))removeEnemy(e);
-  enemies=enemies.filter(e=>!e.gone);
+  enemies=enemies.filter(e=>!e.gone);syncQuests();
 }
 function loadSaved(hot){
   if(hot&&hot.v===1)return hot;
@@ -1891,7 +2221,7 @@ function describe(s){
   let when='';if(s.at){const d=new Date(s.at);when=' · '+d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
   return 'Stufe '+s.P.lvl+' · '+questSummary(s)+' · '+Math.max(1,Math.round((s.time||0)/60))+' Min. gespielt'+when;}
 function resetWorld(){
-  Q={mud:{s:0,logs:0},wolves:{s:0,k:0},riddle:{s:0,step:0},raid:{s:0,k:0,boss:false},sea:{v:[],c:[],b:[]}};
+  Q={mud:{s:0,logs:0},wolves:{s:0,k:0},riddle:{s:0,step:0},raid:{s:0,k:0,boss:false},sea:{v:[],c:[],b:[]},floats:{s:0,got:[]},raven:{s:0,got:[]},fire:{s:0,t:0},troll:{s:0,fish:false},runes:{s:0,lit:[]}};
   launched=false;won=false;playTime=0;
   Object.assign(P,{hp:100,maxHp:100,lvl:1,xp:0,coins:0,cakes:1,rune:false,atkCd:0,swing:0,ideaCd:0,alive:true,lastHurt:-99});
   P.gear=defaultGear();P.bag=[];dressPlayer();
@@ -1905,7 +2235,7 @@ function resetWorld(){
   for(const [key,x,dz] of PUSHERS){const n=npcs[key];n.pose='push';n.pos.set(x,0,SHIP_STUCK.z+dz);n.pos.y=groundH(n.pos.x,n.pos.z);n.face0=0;n.h.body.position.y=0;}
   runeGlow.color.set('#3fa9d8');
   for(const e of enemies){scene.remove(e.m.g);e.bar.remove();}enemies=[];respawns=[];spawnWolves();spawnIslandEnemies();
-  for(const f of fxList)f.el.remove();fxList.length=0;
+  for(const f of fxList)f.el.remove();fxList.length=0;syncQuests();
 }
 let menuFrom=null;
 function openMenu(){
@@ -1971,14 +2301,16 @@ function questEntries(){
   if(Q.raid.s===2)L.push(['Die grauen Segel','Kehre zu Häuptling Bjarke zurück',npcs.chief.pos]);
   if(launched){const nv=ISLANDS.filter(I=>!Q.sea.v.includes(I.id));
     if(nv.length){let b=nv[0];for(const I of nv)if(Math.hypot(I.x-P.pos.x,I.z-P.pos.z)<Math.hypot(b.x-P.pos.x,b.z-P.pos.z))b=I;
-      L.push(['Die Inseln im Fjord',SAIL.on?`Segle nach ${b.name} (${3-nv.length}/3 besucht)`:`Geh am Steg an Bord und segle zu den Inseln (${3-nv.length}/3)`,{x:b.dock.bx,z:b.dock.bz}]);}
+      L.push(['Die Inseln im Fjord',SAIL.on?`Segle nach ${b.name} (${ISLANDS.length-nv.length}/${ISLANDS.length} besucht)`:`Geh am Steg an Bord und segle zu den Inseln (${ISLANDS.length-nv.length}/${ISLANDS.length})`,{x:b.dock.bx,z:b.dock.bz}]);}
     const I=isleOf(P.pos.x,P.pos.z);
-    if(Q.sea.v.length&&Q.sea.c.length<3)L.push(['Schätze der Inseln',`Öffne die Schatztruhen (${Q.sea.c.length}/3)`,I&&!Q.sea.c.includes(I.id)?I.chest:null]);}
+    if(Q.sea.v.length&&Q.sea.c.length<ISLANDS.length)L.push(['Schätze der Inseln',`Öffne die Schatztruhen (${Q.sea.c.length}/${ISLANDS.length})`,I&&!Q.sea.c.includes(I.id)?I.chest:null]);}
+  questEntries2(L);
   if(!L.length){
     if(won)L.push(['Freies Erkunden','Die Saga ist vollendet. Erkunde die Insel, jage Wölfe und sammle Silber.',null]);
     else L.push(['Hilf den Dorfbewohnern','Suche Dorfbewohner mit einem goldenen ! über dem Kopf',null]);
   }
-  return L;
+  const near=q=>q[2]&&Math.hypot(q[2].x-P.pos.x,q[2].z-P.pos.z)<60?0:1;
+  return L.map((q,i)=>[q,i]).sort((a,b)=>near(a[0])-near(b[0])||a[1]-b[1]).slice(0,4).map(a=>a[0]);
 }
 function updateHUD(){
   setText('lvl','Eira · Stufe '+P.lvl);
@@ -2001,7 +2333,7 @@ const mmBase=document.createElement('canvas');mmBase.width=mmBase.height=WB;
   for(let j=0;j<WB;j++)for(let i=0;i<WB;i++){const wx=i/WB*WR*2-WR,wz=j/WB*WR*2-WR,h=groundH(wx,wz);let c;
     if(h<-4)c=[26,78,108];else if(h<-1.5)c=[31,90,122];else if(h<0)c=[48,126,160];
     else{const I=h<1?null:isleOf(wx,wz),b=I&&I.biome;
-      if(h<1)c=[220,200,145];else if(b==='snow')c=h>9?[170,178,190]:[232,238,243];else if(h>9)c=[150,146,132];
+      if(h<1)c=b==='lava'?[80,74,70]:[220,200,145];else if(b==='lava')c=I.lava.some(l=>Math.hypot(wx-l.x,wz-l.z)<l.r+.5)?[255,110,30]:h>9?[52,46,44]:[110,98,88];else if(b==='forest')c=h>9?[110,112,100]:[62-clamp((h-1)/8,0,1)*12,104-clamp((h-1)/8,0,1)*20,48];else if(b==='snow')c=h>9?[170,178,190]:[232,238,243];else if(h>9)c=[150,146,132];
       else{const k=clamp((h-1)/8,0,1);c=b==='sand'?[160-k*30,178-k*25,92-k*10]:b==='rock'?[100-k*10,124-k*20,72-k*10]:[96-k*20,150-k*20,66-k*10];}}
     if(h>0&&(Math.hypot(wx-VILLAGE.x,wz-VILLAGE.z)<14||ISLANDS.some(I=>Math.hypot(wx-I.yard.x,wz-I.yard.z)<7)))c=[150,120,80];
     if(onPier(wx,wz,0)||(wx>PIER.x0&&wx<PIER.x1&&wz>PIER.z0&&wz<PIER.z1))c=[120,84,50];
@@ -2061,7 +2393,7 @@ function updatePlayer(dt){
   const mh=maxHP();
   if(P.alive&&playTime-P.lastHurt>3&&REST.some(r=>Math.hypot(P.pos.x-r.x,P.pos.z-r.z)<r.r))P.hp=Math.min(mh,P.hp+8*dt);
   if(P.alive&&mode==='play'&&gearStat('regen'))P.hp=Math.min(mh,P.hp+gearStat('regen')*dt);
-  if(P.glow&&P.m.wpn&&Math.random()<dt*6){P.m.wpn.updateMatrixWorld();const q=tmpV.set(0,0,.5+Math.random()*.6).applyMatrix4(P.m.wpn.matrixWorld);fxSparkle(q.x,q.y,q.z,1,COL.frost,.6);}
+  if(P.glow&&P.m.wpn&&Math.random()<dt*6){P.m.wpn.updateMatrixWorld();const q=tmpV.set(0,0,.5+Math.random()*.6).applyMatrix4(P.m.wpn.matrixWorld);fxSparkle(q.x,q.y,q.z,1,P.glow,.6);}
   // pickups
   for(const c of coinMeshes){if(c.taken)continue;if(Math.hypot(c.g.position.x-P.pos.x,c.g.position.z-P.pos.z)<1.4){c.taken=true;c.g.visible=false;P.coins++;sfx('coin');fxSparkle(c.g.position.x,c.g.position.y,c.g.position.z,14,COL.coin,2.5);floatText(c.g.position.x,c.g.position.y+.6,c.g.position.z,'+1 Silber','xp');save();}}
   if(Q.mud.s===2)for(const lg of logItems){if(lg.taken)continue;if(Math.hypot(lg.g.position.x-P.pos.x,lg.g.position.z-P.pos.z)<1.8){lg.taken=true;lg.g.visible=false;Q.mud.logs++;sfx('coin');
@@ -2150,6 +2482,7 @@ function frame(){
   else{
     if(mode==='play'||mode==='sail'){playTime+=dt;saveT+=dt;if(saveT>6){saveT=0;save();}}
     if(SAIL.on)updateSail(dt,t);else updatePlayer(dt);
+    updateQuests(dt,t);
     for(const c of CHESTS)if(c.open&&c.lid.rotation.x>-1.9)c.lid.rotation.x=Math.max(-1.9,c.lid.rotation.x-dt*3);
     if(mode==='play'||mode==='dead'||mode==='sail'){for(const e of enemies)updateEnemy(e,dt,t);enemies=enemies.filter(e=>!e.gone);
       for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){const a=enemies[i],b=enemies[j];if(a.dead||b.dead)continue;const pa=a.m.g.position,pb=b.m.g.position,dx=pa.x-pb.x,dz=pa.z-pb.z,d=Math.hypot(dx,dz),rr=a.d.r+b.d.r;
@@ -2185,7 +2518,7 @@ function start(hotData){
   if(!coarse)$('bNew').focus();
   frame();
 }
-if(location.hash==='#debug')window.__fj={hit:(e,n)=>damageEnemy(e,n),save,launch:()=>{if(launched)return;launched=true;Q.mud.s=4;removeShipSolids();placeShipAt('fjordheim');},get near(){return nearNPC&&nearNPC.key},ISLANDS,DOCKS,SAIL,ITEMS,TRADERS,CHESTS,board:boardShip,dock:dockAt,openGear,closeGear,giveItem,equip,dressPlayer,get shipAt(){return shipAt},shipTo:(x,z,h)=>{ship.position.x=x;ship.position.z=z;if(h!=null)SAIL.head=h;},scene,renderer,cam,raiderShip,shoreX,P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,openMenu,ship,tp:(x,z)=>P.pos.set(x,walkH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
+if(location.hash==='#debug')window.__fj={QPICK,syncQuests,get grum(){return grumNPC},LAVA,hit:(e,n)=>damageEnemy(e,n),save,launch:()=>{if(launched)return;launched=true;Q.mud.s=4;removeShipSolids();placeShipAt('fjordheim');},get near(){return nearNPC&&nearNPC.key},ISLANDS,DOCKS,SAIL,ITEMS,TRADERS,CHESTS,board:boardShip,dock:dockAt,openGear,closeGear,giveItem,equip,dressPlayer,get shipAt(){return shipAt},shipTo:(x,z,h)=>{ship.position.x=x;ship.position.z=z;if(h!=null)SAIL.head=h;},scene,renderer,cam,raiderShip,shoreX,P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,openMenu,ship,tp:(x,z)=>P.pos.set(x,walkH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 }
