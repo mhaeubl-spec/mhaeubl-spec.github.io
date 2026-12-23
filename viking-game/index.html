@@ -453,8 +453,34 @@ function jitter(geo,amt,seed){const r=mulberry32(seed),p=geo.attributes.position
   for(let i=0;i<p.count;i++){const k=p.getX(i).toFixed(3)+','+p.getY(i).toFixed(3)+','+p.getZ(i).toFixed(3);if(!map.has(k))map.set(k,[(r()-.5)*amt,(r()-.5)*amt,(r()-.5)*amt]);const d=map.get(k);p.setXYZ(i,p.getX(i)+d[0],p.getY(i)+d[1],p.getZ(i)+d[2]);}
   geo.computeVertexNormals();return geo;}
 // wind sway for foliage
-const windU={value:0};
-function swayMat(h,k,opts){const m=new T.MeshLambertMaterial(Object.assign({vertexColors:true},opts||{}));
+const windU={value:0};let __nofade=0;
+const fadeU={p:{value:new T.Vector3(0,-999,0)},c:{value:new T.Vector3()},r:{value:7},on:{value:0}};
+const FADE_V=`
+#if defined(FADE_VTX)
+vec2 trXZ=(modelMatrix*vec4(transformed,1.0)).xz;
+#elif defined(USE_INSTANCING)
+vec2 trXZ=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xz;
+#else
+vec2 trXZ=(modelMatrix*vec4(0.0,0.0,0.0,1.0)).xz;
+#endif
+{vec2 pp=uFadeP.xz,cc=uFadeC.xz,sg=pp-cc;float dp=length(trXZ-pp);
+ float f=1.0-smoothstep(uFadeR*.6,uFadeR,dp);
+ float sl=max(dot(sg,sg),1e-4),st=dot(trXZ-cc,sg)/sl;
+ float ds=length(trXZ-(cc+sg*clamp(st,0.0,1.0)));
+ f=max(f,(1.0-smoothstep(1.8,3.2,ds))*step(0.0,st)*step(st,1.0));
+ vFade=f*uFadeOn;}
+`;
+const FADE_F=`
+{if(vFade>.01){ivec2 q=ivec2(mod(gl_FragCoord.xy,4.0));
+ const float bm[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
+ if((bm[q.x+q.y*4]+.5)/16.>1.0-vFade*.78)discard;}}
+`;
+function addFade(sh){Object.assign(sh.uniforms,{uFadeP:fadeU.p,uFadeC:fadeU.c,uFadeR:fadeU.r,uFadeOn:fadeU.on});
+  sh.vertexShader='uniform vec3 uFadeP;uniform vec3 uFadeC;uniform float uFadeR;uniform float uFadeOn;varying float vFade;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+FADE_V);
+  sh.fragmentShader='varying float vFade;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+FADE_F);}
+// a faded copy of a material, for merged scenery (fades per vertex)
+function fadeMat(m){const f=m.clone();f.defines=Object.assign({},f.defines,{FADE_VTX:''});f.onBeforeCompile=addFade;f.customProgramCacheKey=()=>'fadev';return f;}
+function swayMat(h,k,opts,fade){const m=new T.MeshLambertMaterial(Object.assign({vertexColors:true},opts||{}));
   m.onBeforeCompile=sh=>{sh.uniforms.uTime=windU;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',
 `#include <begin_vertex>
 #ifdef USE_INSTANCING
@@ -464,8 +490,8 @@ float swPh=0.0;
 #endif
 float swA=sin(uTime*1.7+swPh)*.5+sin(uTime*2.9+swPh*1.7)*.25;
 float swK=max(position.y-${h.toFixed(2)},0.0)*${k.toFixed(3)};
-transformed.x+=swA*swK;transformed.z+=swA*swK*.6;`);};
-  m.customProgramCacheKey=()=>'sway'+h+'_'+k;return m;}
+transformed.x+=swA*swK;transformed.z+=swA*swK*.6;`);if(fade)addFade(sh);};
+  m.customProgramCacheKey=()=>'sway'+h+'_'+k+(fade?'f':'');return m;}
 
 const stat=new T.Group(); // static scenery, merged at the end
 
@@ -904,7 +930,7 @@ for(const I of ISLANDS){
      g.add(mesh(jitter(new T.BoxGeometry(4.4,.9,1.1,3,1,1),.12,9),rk,0,3.55,0));for(let i=0;i<5;i++){const m=mesh(new T.SphereGeometry(.3,8,6),S('#5a7a36'),(rnd()-.5)*4,3.9,(rnd()-.5)*.8);m.scale.y=.5;g.add(m);}
      g.add(mesh(new T.PlaneGeometry(2.3,3),'#15130f',0,1.5,-.2));
      put(g,cx,cz,a);for(const s of[-1,1])addSolid(cx+Math.cos(a)*s*1.6,cz-Math.sin(a)*s*1.6,.6);}
-    const capM=S('#c83a2a'),dotM=S('#f4efe0'),stemM=S('#efe6cf');
+    const capM=fadeMat(S('#c83a2a')),dotM=fadeMat(S('#f4efe0')),stemM=fadeMat(S('#efe6cf'));
     for(let k=0;k<14;k++){const p=landSpot(I,(x,z,h)=>h>1.4&&h<10&&away(x,z,11)&&freeOfSolids(x,z,1.2));if(!p)continue;const s=.7+rnd()*1.3,g=new T.Group();
       g.add(mesh(new T.CylinderGeometry(.16*s,.22*s,1.1*s,8),stemM,0,.55*s,0));const cap=mesh(new T.SphereGeometry(.65*s,14,8,0,Math.PI*2,0,Math.PI/2),capM,0,1.05*s,0);cap.scale.y=.6;g.add(cap);
       for(let j=0;j<5;j++){const a=j*1.3+rnd(),r=.35*s;g.add(mesh(new T.SphereGeometry(.07*s,6,5),dotM,Math.cos(a)*r,1.05*s+.25*s,Math.sin(a)*r));}
@@ -1017,7 +1043,7 @@ raiderShip.position.set(shoreX+9,0,CAMP.z+3);raiderShip.rotation.y=Math.PI*.55;
     if(bushes.length<240&&rnd()<.25){const s=.6+rnd()*.8;bushes.push({x,y:h-.05,z,ry:rnd()*6,s});}
   }
   const cv=(p,c)=>c.setHSL(0,0,.85+rnd()*.3);
-  const geoPine=pine.geometry(),geoBirch=birch.geometry(),geoBush=bush.geometry(),mPine=swayMat(2.4,.035),mBirch=swayMat(3,.04),mBush=swayMat(0,.06);
+  const geoPine=pine.geometry(),geoBirch=birch.geometry(),geoBush=bush.geometry(),mPine=swayMat(2.4,.035,null,true),mBirch=swayMat(3,.04,null,true),mBush=swayMat(0,.06,null,true);
   instanced(geoPine,mPine,pines,true,cv);
   instanced(geoBirch,mBirch,birches,true,cv);
   instanced(geoBush,mBush,bushes,true,cv);
@@ -2492,6 +2518,7 @@ function frame(){
   }
   sun.position.copy(P.pos).add(SUN_OFF);sun.target.position.set(P.pos.x,P.pos.y,P.pos.z);
   if(mode==='title'){sun.position.set(SUN_OFF.x,SUN_OFF.y,10+SUN_OFF.z);sun.target.position.set(0,0,10);}
+  fadeU.on.value=mode==='title'||mode==='win'||SAIL.on?0:1;fadeU.p.value.copy(P.pos);if(!__nofade)fadeU.c.value.copy(camera.position);
   updateWorldFX(dt,t,mode==='title'?VILLAGE:P.pos);
   const qs=mode==='title'?[]:updateHUD();
   if(mode!=='title'&&mode!=='loading')drawMinimap(qs,t);
@@ -2518,7 +2545,7 @@ function start(hotData){
   if(!coarse)$('bNew').focus();
   frame();
 }
-if(location.hash==='#debug')window.__fj={QPICK,syncQuests,get grum(){return grumNPC},LAVA,hit:(e,n)=>damageEnemy(e,n),save,launch:()=>{if(launched)return;launched=true;Q.mud.s=4;removeShipSolids();placeShipAt('fjordheim');},get near(){return nearNPC&&nearNPC.key},ISLANDS,DOCKS,SAIL,ITEMS,TRADERS,CHESTS,board:boardShip,dock:dockAt,openGear,closeGear,giveItem,equip,dressPlayer,get shipAt(){return shipAt},shipTo:(x,z,h)=>{ship.position.x=x;ship.position.z=z;if(h!=null)SAIL.head=h;},scene,renderer,cam,raiderShip,shoreX,P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,openMenu,ship,tp:(x,z)=>P.pos.set(x,walkH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
+if(location.hash==='#debug')window.__fj={fadeU,set __nofade(v){__nofade=v},QPICK,syncQuests,get grum(){return grumNPC},LAVA,hit:(e,n)=>damageEnemy(e,n),save,launch:()=>{if(launched)return;launched=true;Q.mud.s=4;removeShipSolids();placeShipAt('fjordheim');},get near(){return nearNPC&&nearNPC.key},ISLANDS,DOCKS,SAIL,ITEMS,TRADERS,CHESTS,board:boardShip,dock:dockAt,openGear,closeGear,giveItem,equip,dressPlayer,get shipAt(){return shipAt},shipTo:(x,z,h)=>{ship.position.x=x;ship.position.z=z;if(h!=null)SAIL.head=h;},scene,renderer,cam,raiderShip,shoreX,P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,openMenu,ship,tp:(x,z)=>P.pos.set(x,walkH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 }
