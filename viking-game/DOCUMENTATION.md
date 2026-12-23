@@ -95,7 +95,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v9 | Trees hide the player in the woods | Trees near the player or between camera and player fade out | `04dbe97` |
 | v10 | Make the village rowboat usable | Board, row, land on any beach or pier, saved position | `c6681a9` |
 | v11 | 2 pirate islands, a castle island, a gem-cove island, a 2nd viking village | 5 islands, 3 quests, 30 trader items, 10 enemy types | `6e7b784` |
-| v12 | Nordic music | Generated folk music with moods for title, village, sea and battle, and a key that changes per island | see git log |
+| v12 | Nordic music | Generated folk music with moods for title, village, sea and battle, and a key that changes per island | `224fe4c` |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
