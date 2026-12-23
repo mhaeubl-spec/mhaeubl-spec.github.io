@@ -766,7 +766,10 @@ const boat=new T.Group();
   for(const s of[-1,1])stat.add(mesh(new T.BoxGeometry(.12,.12,len),WOOD,cx+s*(w/2),PIER.y+.06,cz));
   const hull=new T.Mesh(new T.SphereGeometry(1,14,8,0,Math.PI*2,Math.PI/2,Math.PI/2),TM(TX.hull,'#ffffff',{side:T.DoubleSide}));hull.scale.set(.8,.55,2.2);hull.castShadow=true;boat.add(hull,hullMask(.79,2.19));
   for(const z of[-.8,.6])boat.add(mesh(new T.BoxGeometry(1.4,.06,.3),WOOD2,0,-.05,z));
-  for(const s of[-1,1]){const o=mesh(new T.CylinderGeometry(.03,.03,2.6,5),'#8a6a42',s*.9,.15,0);o.rotation.set(.1,0,s*1.25);boat.add(o);}
+  boat.userData.oars=[-1,1].map(s=>{const p=new T.Group(),q=new T.Group();p.position.set(s*.62,.15,-.25);q.rotation.z=s*1.25;p.add(q);
+    q.add(mesh(new T.CylinderGeometry(.03,.03,2.6,5),'#8a6a42',0,-.3,0));q.add(mesh(new T.BoxGeometry(.03,.55,.17),'#8a6a42',0,-1.45,0));
+    for(const z of[-.06,.06])boat.add(mesh(new T.CylinderGeometry(.02,.02,.14,4),'#5a3d24',s*.64,.2,-.25+z));
+    p.rotation.x=.1;boat.add(p);return {p,s};});
   boat.position.set(PIER.x1+1.4,0,cz+3);scene.add(boat);
   const rx=9.8,rz=shoreZ-6,g=new T.Group();for(const s of[-1,1])g.add(mesh(new T.CylinderGeometry(.07,.08,2,6),WOOD,s*1.3,1,0));
   g.add(mesh(new T.CylinderGeometry(.04,.04,2.8,5),WOOD2,0,1.9,0).rotateZ(Math.PI/2));
@@ -1436,7 +1439,7 @@ function noise(d,v=.15,freq=1200){if(muted||!ac())return;try{const n=AC.sampleRa
 const SFX={swing:()=>noise(.13,.25,1800),hit:()=>{tone(170,.14,'square',.09,60);noise(.08,.2,700);},hurt:()=>tone(240,.28,'sawtooth',.1,80),
   coin:()=>{tone(988,.08,'square',.05);tone(1319,.2,'square',.05,0,.07);},level:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.1)),
   idea:()=>{tone(500,.6,'sine',.14,1800);tone(1200,.5,'triangle',.05,2400,.12);},quest:()=>{tone(587,.2,'triangle',.12);tone(880,.4,'triangle',.12,0,.16);},
-  howl:()=>tone(380,1.1,'sine',.045,720),eat:()=>{tone(300,.1,'triangle',.08);tone(420,.15,'triangle',.08,0,.1);}};
+  howl:()=>tone(380,1.1,'sine',.045,720),eat:()=>{tone(300,.1,'triangle',.08);tone(420,.15,'triangle',.08,0,.1);},splash:()=>noise(.3,.07,520),step:()=>noise(.07,.1,320)};
 const sfx=n=>SFX[n]&&SFX[n]();
 
 /* ---------------- quests ---------------- */
@@ -1527,6 +1530,7 @@ npcList.push(stoneNPC);npcs.stone=stoneNPC;
 // interactables without a body: the longship, treasure chests, Yrsa's raven
 function addStatic(o){const lab=document.createElement('div');lab.className='lbl';lab.innerHTML='<em></em><span></span>';lab.querySelector('span').textContent=o.name;labelsLayer.appendChild(lab);
   const n=Object.assign({static:true,talkR:2.6,yOff:1.6,marker:()=>'',lab,mk:lab.querySelector('em')},o);npcList.push(n);npcs[n.key]=n;return n;}
+const rowNPC=addStatic({key:'rowboat',name:'Ruderboot',pos:new T.Vector3(boat.position.x,.5,boat.position.z),yOff:1.4,talkR:6.5,ptxt:'Ins Ruderboot steigen',off:()=>ROW.on,act(){boardRow();}});
 const shipNPC=addStatic({key:'longship',name:'Langschiff',pos:new T.Vector3(0,-50,0),yOff:2.6,talkR:2.4,ptxt:'An Bord gehen',off:()=>!launched||SAIL.on,act(){boardShip();}});
 for(const c of CHESTS){const p=c.g.position;addStatic({key:'chest_'+c.id,name:'Schatztruhe',pos:new T.Vector3(p.x,p.y,p.z),yOff:1.4,talkR:2.3,ptxt:'Schatztruhe öffnen',off:()=>c.open,act(){openChest(c);}});}
 const ISLE_NPC={
@@ -1746,7 +1750,7 @@ function updateQuests(dt,t){
   for(const p of QPICK){const v=p.cond();if(p.g.visible!==v)p.g.visible=v;if(!v)continue;
     if(p.bob){p.model.rotation.y+=dt*1.6;p.model.position.y=p.y0+Math.sin(t*2.2+p.x)*.1;}p.ring.material.opacity=.4+Math.sin(t*4)*.25;
     if(mode==='play'&&P.alive&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<1.5)p.take();}
-  if(Q.fire.s===2){if(mode==='play'||mode==='sail'){Q.fire.t-=dt;if(Q.fire.t<=0){Q.fire.s=1;Q.fire.t=0;sfx('hurt');toast('Die Glut ist erloschen','Hol neue Glut am Lavasee auf Glutholm, und dann schnell zu Hrolf.');save();}}
+  if(Q.fire.s===2){if(mode==='play'||mode==='sail'||mode==='row'){Q.fire.t-=dt;if(Q.fire.t<=0){Q.fire.s=1;Q.fire.t=0;sfx('hurt');toast('Die Glut ist erloschen','Hol neue Glut am Lavasee auf Glutholm, und dann schnell zu Hrolf.');save();}}
     const a=P.face+Math.PI/2;emberOrb.position.set(P.pos.x+Math.sin(a)*.42,P.pos.y+.95+Math.sin(t*5)*.03,P.pos.z+Math.cos(a)*.42);
     if(Math.random()<dt*10)glow.emit(emberOrb.position.x,emberOrb.position.y,emberOrb.position.z,R()*.3,.6+rnd(),R()*.3,.5,.1,.03,1,COL.ember,-.3,.5);}
   emberOrb.visible=Q.fire.s===2&&mode!=='title';
@@ -1983,7 +1987,68 @@ const tmpV2=new T.Vector3();
 // things the hull must not cross besides land: the raiders' ship and the rowboat
 const SEA_OBST=[];
 {const a=raiderShip.rotation.y,fx=Math.sin(a),fz=Math.cos(a);for(const u of[-3.6,0,3.6])SEA_OBST.push({x:raiderShip.position.x+fx*u,z:raiderShip.position.z+fz*u,r:2.4});
- SEA_OBST.push({x:boat.position.x,z:boat.position.z,r:1.5});}
+ SEA_OBST.push({get x(){return boat.position.x},get z(){return boat.position.z},r:1.5,row:true});}
+/* ---------------- rowboat ---------------- */
+const ROW={on:false,spd:0,turn:0,head:0,ph:0,land:null,edgeT:-99,bumpT:-99,stroke:0};
+const BOAT_HOME={x:boat.position.x,z:boat.position.z,h:0};
+const ROW_HULL=[[2.05,0],[1.2,.62],[1.2,-.62],[0,.8],[0,-.8],[-1.2,.62],[-1.2,-.62],[-2.05,0]];
+function rowSpotBad(x,z){let b=Math.max(0,groundH(x,z)+.5);if(onPier(x,z,.2))b+=3;
+  for(const o of SEA_OBST){if(o.row)continue;const d=Math.hypot(x-o.x,z-o.z);if(d<o.r)b+=1+o.r-d;}
+  if(launched||SAIL.on){const h=ship.rotation.y,fx=Math.sin(h),fz=Math.cos(h);for(const u of[-3.4,0,3.4]){const d=Math.hypot(x-ship.position.x-fx*u,z-ship.position.z-fz*u);if(d<2.1)b+=1+2.1-d;}}
+  return b;}
+function rowHullBad(x,z,h){const fx=Math.sin(h),fz=Math.cos(h);return ROW_HULL.map(([u,v])=>rowSpotBad(x+fx*u+fz*v,z+fz*u-fx*v));}
+function rowOK(x0,z0,h0,x1,z1,h1){const a=rowHullBad(x0,z0,h0),b=rowHullBad(x1,z1,h1);for(let i=0;i<a.length;i++)if(b[i]>0&&b[i]>a[i]+1e-4)return false;return true;}
+// the nearest dry ground or pier plank next to the boat, or null
+function rowLanding(){const bp=boat.position;let best=null,bd=1e9;
+  for(let r=1.4;r<=6.2;r+=.4)for(let i=0;i<24;i++){const a=i/24*Math.PI*2,x=bp.x+Math.sin(a)*r,z=bp.z+Math.cos(a)*r;
+    const pier=onPier(x,z,-.15);if(!pier&&!(groundH(x,z)>.08&&slopeAt(x,z)<.9))continue;if(!freeOfSolids(x,z,.35))continue;
+    if(r<bd){bd=r;best={x,z};}}
+  return best;}
+function placeBoat(x,z,h){boat.position.x=x;boat.position.z=z;boat.rotation.y=h;ROW.head=h;rowNPC.pos.set(x,.5,z);}
+function setOars(a,dip){for(const {p,s} of boat.userData.oars){p.rotation.y=s*a;p.rotation.x=.1;p.rotation.z=s*dip;}}
+function boardRow(){
+  if(mode!=='play'||!P.alive)return;
+  ROW.on=true;ROW.spd=0;ROW.turn=0;ROW.head=boat.rotation.y;ROW.land=null;mode='row';nearNPC=null;$('prompt').hidden=true;
+  cam.yaw=ROW.head+Math.PI;cam.pitch=Math.max(cam.pitch,.35);cam.dist=Math.max(cam.dist,10);sfx('splash');
+  toast('Im Ruderboot',coarse?'Rudere mit dem Joystick. Am Ufer oder Steg tippst du auf Aussteigen.':'W und S: rudern · A und D: drehen · E: am Ufer oder Steg aussteigen');
+}
+function rowLand(){const p=ROW.land||rowLanding();if(!p)return;
+  ROW.on=false;ROW.spd=0;mode='play';setOars(0,0);
+  P.pos.set(p.x,walkH(p.x,p.z),p.z);P.face=Math.atan2(p.x-boat.position.x,p.z-boat.position.z);P.m.g.rotation.y=P.face;
+  P.m.legL.rotation.x=P.m.legR.rotation.x=0;P.m.armL.rotation.x=P.m.armR.rotation.x=0;P.m.body.position.y=0;if(P.m.wpn)P.m.wpn.visible=true;
+  rowNPC.pos.set(boat.position.x,.5,boat.position.z);sfx('step');save();}
+function updateRow(dt,t){
+  const bp=boat.position;
+  if(mode==='row'){
+    let f=0,r=0;
+    if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA||keys.ArrowLeft)r-=1;if(keys.KeyD||keys.ArrowRight)r+=1;
+    f=clamp(f+joy.y,-1,1);r=clamp(r+joy.x,-1,1);
+    if(f>0)ROW.spd+=f*3.2*dt;else if(f<0)ROW.spd+=f*4*dt;else ROW.spd*=Math.exp(-.9*dt);
+    ROW.spd=clamp(ROW.spd,-2.4,5.5);
+    ROW.turn=lerp(ROW.turn,-r*(1.1+.1*Math.abs(ROW.spd))*(ROW.spd<-.3?-1:1),1-Math.exp(-5*dt));
+    const nh=ROW.head+ROW.turn*dt;if(rowOK(bp.x,bp.z,ROW.head,bp.x,bp.z,nh))ROW.head=nh;else ROW.turn*=.3;
+    const nx=bp.x+Math.sin(ROW.head)*ROW.spd*dt,nz=bp.z+Math.cos(ROW.head)*ROW.spd*dt;
+    if(rowOK(bp.x,bp.z,ROW.head,nx,nz,ROW.head)){bp.x=nx;bp.z=nz;}
+    else{if(Math.abs(ROW.spd)>1.5&&t-ROW.bumpT>1){ROW.bumpT=t;sfx('hit');}ROW.spd=0;}
+    const rad=Math.hypot(bp.x,bp.z);
+    if(rad>112){bp.x*=112/rad;bp.z*=112/rad;ROW.spd*=.9;if(t-ROW.edgeT>8){ROW.edgeT=t;toast('Zu weit draußen für ein Ruderboot','Für die Fahrt zu den anderen Inseln brauchst du das Drachenboot.');}}
+    // pull harder while rowing, rest when idle
+    const pulling=Math.abs(f)>.05||Math.abs(r)>.05;ROW.ph+=dt*(pulling?5.2:0);
+    if(!pulling)ROW.ph=lerp(ROW.ph,Math.round(ROW.ph/(Math.PI*2))*Math.PI*2,1-Math.exp(-3*dt));
+    const st=Math.sin(ROW.ph);setOars(st*.5*(f<-.05?-1:1),-.12+Math.max(0,Math.cos(ROW.ph))*.22);
+    if(pulling&&Math.floor(ROW.ph/(Math.PI*2))!==ROW.stroke){ROW.stroke=Math.floor(ROW.ph/(Math.PI*2));sfx('splash');
+      for(const s of[-1,1]){const fx=Math.sin(ROW.head),fz=Math.cos(ROW.head);fxSplash(bp.x+fz*s*1.9-fx*.3,.25,bp.z-fx*s*1.9-fz*.3,5);}}
+    ROW.land=rowLanding();
+    // a little wake
+    ROW.stroke2=(ROW.stroke2||0)+dt*Math.abs(ROW.spd);while(ROW.stroke2>.9){ROW.stroke2-=.9;const fx=Math.sin(ROW.head),fz=Math.cos(ROW.head);
+      smoke.emit(bp.x-fx*2.2,.12,bp.z-fz*2.2,0,.15,0,1.4,.35,1.1,.35,COL.foam,0,.5);}
+  }
+  boat.rotation.y=ROW.head;rowNPC.pos.set(bp.x,.5,bp.z);
+  // Eira sits on the rear thwart and pulls the oars
+  boat.updateMatrixWorld();P.pos.copy(tmpV2.set(0,-.72,-.8).applyMatrix4(boat.matrixWorld));
+  P.face=ROW.head;P.m.g.rotation.y=P.face;P.m.legL.rotation.x=P.m.legR.rotation.x=-1.45;P.m.body.position.y=0;
+  const a=-1.15+Math.cos(ROW.ph)*.35;P.m.armL.rotation.x=a;P.m.armR.rotation.x=a;if(P.m.wpn)P.m.wpn.visible=false;
+}
 function seaBad(x,z){let b=Math.max(0,groundH(x,z)+1.25);if(onPier(x,z,.35))b+=3;for(const o of SEA_OBST){const d=Math.hypot(x-o.x,z-o.z);if(d<o.r)b+=1+o.r-d;}return b;}
 const HULL=[[5.1,0],[3,1.45],[3,-1.45],[0,1.75],[0,-1.75],[-3,1.45],[-3,-1.45],[-5,0]];
 function hullBad(x,z,h){const fx=Math.sin(h),fz=Math.cos(h);return HULL.map(([u,v])=>seaBad(x+fx*u+fz*v,z+fz*u-fx*v));}
@@ -2059,7 +2124,7 @@ addEventListener('keydown',e=>{
     else if((e.code==='Enter'||e.code==='KeyE'||e.code==='Space')&&b.length===1){b[0].click();e.preventDefault();}
     return;
   }
-  if(mode==='sail'){
+  if(mode==='sail'||mode==='row'){
     if(e.code==='KeyE'||e.code==='Enter')interact();
     else if(e.code==='KeyI')openGear();
     else if(e.code==='KeyJ')openGear('journal');
@@ -2082,7 +2147,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 let drag=null;
-canvas.addEventListener('pointerdown',e=>{if(mode!=='play'&&mode!=='sail')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),type:e.pointerType};try{canvas.setPointerCapture(e.pointerId);}catch(_){}canvas.focus();ac();});
+canvas.addEventListener('pointerdown',e=>{if(mode!=='play'&&mode!=='sail'&&mode!=='row')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),type:e.pointerType};try{canvas.setPointerCapture(e.pointerId);}catch(_){}canvas.focus();ac();});
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   cam.yaw-=dx*.006;cam.pitch=clamp(cam.pitch+dy*.004,.08,1.25);if(SAIL.on)SAIL.dragT=performance.now();});
 const endDrag=e=>{if(!drag||drag.id!==e.pointerId)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy);
@@ -2128,7 +2193,7 @@ const STATN=[['atk','Angriff',''],['def','Rüstung',''],['hp','Leben',''],['spd'
 const statText=it=>STATN.filter(([k])=>it[k]).map(([k,n,u])=>n+' +'+it[k]+u).join(' · ')||'Keine Werte';
 let gearFrom=null,gearShop=null,gearNote='';
 function openGear(shopKey){
-  if(mode!=='play'&&mode!=='sail')return;
+  if(mode!=='play'&&mode!=='sail'&&mode!=='row')return;
   gearFrom=mode;mode='gear';gearShop=shopKey||null;gearNote='';
   $('prompt').hidden=true;renderGear();$('gear').hidden=false;$('gear').querySelector('.invbox').scrollTop=0;$('bGearClose').focus();
 }
@@ -2195,15 +2260,17 @@ function buy(id){const it=ITEMS[id];if(P.coins<it.price||owns(id))return;P.coins
 $('bGear').addEventListener('click',()=>{ac();openGear();});
 $('bGearClose').addEventListener('click',closeGear);
 $('bJournal').addEventListener('click',()=>{ac();gearShop=gearShop==='journal'?null:'journal';gearNote='';renderGear();$('gear').querySelector('.invbox').scrollTop=0;});
-function interact(){if(mode==='sail'){if(SAIL.near&&!SAIL.anim)dockAt(SAIL.near);return;}if(mode==='play'&&nearNPC){nearNPC.act();}}
+function interact(){if(mode==='row'){rowLand();return;}if(mode==='sail'){if(SAIL.near&&!SAIL.anim)dockAt(SAIL.near);return;}if(mode==='play'&&nearNPC){nearNPC.act();}}
 
 /* ---------------- save / load ---------------- */
 const SAVE_KEY='fjordheim-saga-v1';
 function snapshot(){
   let x=P.pos.x,z=P.pos.z,face=P.face,at=shipAt;
   if(SAIL.on){const [d]=nearestDock(ship.position.x,ship.position.z);x=d.px;z=d.pz;face=d.pf;at=d.id;} // saved at sea: resume at the nearest pier
+  let rb={x:+boat.position.x.toFixed(2),z:+boat.position.z.toFixed(2),h:+boat.rotation.y.toFixed(2)};
+  if(ROW.on){const l=rowLanding();if(l){x=l.x;z=l.z;}else{rb={x:BOAT_HOME.x,z:BOAT_HOME.z,h:BOAT_HOME.h};x=PIER.x1-.6;z=BOAT_HOME.z;}}
   return {v:1,P:{x:+x.toFixed(2),z:+z.toFixed(2),hp:Math.round(P.hp),maxHp:P.maxHp,lvl:P.lvl,xp:P.xp,coins:P.coins,cakes:P.cakes,gear:Object.assign({},P.gear),bag:P.bag.slice(),rune:P.rune,face:+face.toFixed(2)},
-    Q:JSON.parse(JSON.stringify(Q)),coins:coinMeshes.filter(c=>c.taken).map(c=>c.id),logs:logItems.filter(l=>l.taken).map(l=>l.id),launched,ship:at,time:Math.round(playTime),won,at:Date.now()};
+    Q:JSON.parse(JSON.stringify(Q)),coins:coinMeshes.filter(c=>c.taken).map(c=>c.id),logs:logItems.filter(l=>l.taken).map(l=>l.id),launched,ship:at,row:rb,time:Math.round(playTime),won,at:Date.now()};
 }
 function save(){if(mode==='title'||mode==='loading')return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));}catch(e){}}
 try{window.claude?.hot?.snapshot?.(()=>mode==='title'||mode==='loading'?null:snapshot());}catch(e){}
@@ -2214,6 +2281,7 @@ function applyState(s){
   if(!g.weapon)g.weapon='holzschwert';
   P.gear=g;P.bag=(s.P.bag||[]).filter((id,i,a)=>ITEMS[id]&&a.indexOf(id)===i&&!Object.values(g).includes(id));dressPlayer();
   P.pos.set(s.P.x,walkH(s.P.x,s.P.z),s.P.z);if(P.hp<=0)P.hp=maxHP();P.hp=Math.min(P.hp,maxHP());
+  if(s.row&&isFinite(s.row.x))placeBoat(s.row.x,s.row.z,s.row.h||0);
   Q=Object.assign(Q,s.Q);Q.sea=Object.assign({v:[],c:[],b:[]},Q.sea);Q.raven.got=Q.raven.got||[];Q.floats.got=Q.floats.got||[];Q.runes.lit=Q.runes.lit||[];playTime=s.time||0;won=!!s.won;
   for(const c of coinMeshes)if((s.coins||[]).includes(c.id)){c.taken=true;c.g.visible=false;}
   if(Q.mud.s===2)spawnLogs(s.logs||[]);
@@ -2252,6 +2320,7 @@ function resetWorld(){
   Object.assign(P,{hp:100,maxHp:100,lvl:1,xp:0,coins:0,cakes:1,rune:false,atkCd:0,swing:0,ideaCd:0,alive:true,lastHurt:-99});
   P.gear=defaultGear();P.bag=[];dressPlayer();
   SAIL.on=false;SAIL.anim=null;SAIL.spd=0;SAIL.turn=0;shipAt='fjordheim';shipNPC.pos.set(0,-50,0);
+  if(ROW.on){ROW.on=false;P.m.legL.rotation.x=P.m.legR.rotation.x=0;if(P.m.wpn)P.m.wpn.visible=true;}ROW.spd=0;setOars(0,0);placeBoat(BOAT_HOME.x,BOAT_HOME.z,BOAT_HOME.h);
   for(const c of CHESTS){c.open=false;c.lid.rotation.x=0;}
   for(const c of coinMeshes){c.taken=false;c.g.visible=true;}
   for(const l of logItems)scene.remove(l.g);logItems=[];
@@ -2265,7 +2334,7 @@ function resetWorld(){
 }
 let menuFrom=null;
 function openMenu(){
-  if(mode==='play'||mode==='sail')menuFrom=mode;else if(mode==='title')menuFrom='title';else return;
+  if(mode==='play'||mode==='sail'||mode==='row')menuFrom=mode;else if(mode==='title')menuFrom='title';else return;
   if(menuFrom!=='title')mode='menu';
   $('prompt').hidden=true;renderMenu();$('menu').hidden=false;$('bResume').focus();
 }
@@ -2345,7 +2414,7 @@ function updateHUD(){
   setText('coins',String(P.coins));setText('cakes',String(P.cakes));
   const it=!P.rune?'keine Idee':P.ideaCd>0?Math.ceil(P.ideaCd)+'s':'bereit';setText('ideaT',it);
   const off=!P.rune||P.ideaCd>0;if(hudCache.ideaOff!==off){hudCache.ideaOff=off;$('ideaBox').classList.toggle('off',off);}
-  setText('bTalk',SAIL.on?'Anlegen':'Reden');
+  setText('bTalk',SAIL.on?'Anlegen':ROW.on?'Aussteigen':'Reden');
   const qs=questEntries();const key=qs.map(q=>q[0]+q[1]).join('|');
   if(hudCache.q!==key){hudCache.q=key;const box=$('qlist');box.textContent='';
     for(const [n,o] of qs){const d=document.createElement('div');d.className='q';const b=document.createElement('b');b.textContent=n;const s=document.createElement('span');s.textContent=o;d.append(b,s);box.appendChild(d);}}
@@ -2474,7 +2543,8 @@ function updateLabels(qs){
   let txt=null;
   if(best&&mode==='play')txt=best.ptxt||(best.static?'Lesen: ':'Reden: ')+best.name;
   else if(mode==='sail'&&SAIL.near&&!SAIL.anim)txt='Anlegen: '+SAIL.near.name;
-  if(txt){if(hudCache.pr!==txt){hudCache.pr=txt;pr.innerHTML=coarse?'':'<kbd>E</kbd>';pr.append(coarse?(SAIL.on?'Tippe auf Anlegen: '+SAIL.near.name:'Tippe auf Reden: '+(best.ptxt||best.name)):txt);}pr.hidden=false;}
+  else if(mode==='row'&&ROW.land)txt='Aussteigen';
+  if(txt){if(hudCache.pr!==txt){hudCache.pr=txt;pr.innerHTML=coarse?'':'<kbd>E</kbd>';pr.append(coarse?(SAIL.on?'Tippe auf Anlegen: '+SAIL.near.name:ROW.on?'Tippe auf Aussteigen':'Tippe auf Reden: '+(best.ptxt||best.name)):txt);}pr.hidden=false;}
   else pr.hidden=true;
   for(const e of enemies){
     if(e.dead||mode==='title'){e.bar.hidden=true;continue;}
@@ -2506,8 +2576,8 @@ function frame(){
     P.pos.y=groundH(P.pos.x,P.pos.z);animHuman(P.m,0,0);
   }else if(mode==='cut'){updateCut(dt);}
   else{
-    if(mode==='play'||mode==='sail'){playTime+=dt;saveT+=dt;if(saveT>6){saveT=0;save();}}
-    if(SAIL.on)updateSail(dt,t);else updatePlayer(dt);
+    if(mode==='play'||mode==='sail'||mode==='row'){playTime+=dt;saveT+=dt;if(saveT>6){saveT=0;save();}}
+    if(SAIL.on)updateSail(dt,t);else if(ROW.on)updateRow(dt,t);else updatePlayer(dt);
     updateQuests(dt,t);
     for(const c of CHESTS)if(c.open&&c.lid.rotation.x>-1.9)c.lid.rotation.x=Math.max(-1.9,c.lid.rotation.x-dt*3);
     if(mode==='play'||mode==='dead'||mode==='sail'){for(const e of enemies)updateEnemy(e,dt,t);enemies=enemies.filter(e=>!e.gone);
@@ -2545,7 +2615,7 @@ function start(hotData){
   if(!coarse)$('bNew').focus();
   frame();
 }
-if(location.hash==='#debug')window.__fj={fadeU,set __nofade(v){__nofade=v},QPICK,syncQuests,get grum(){return grumNPC},LAVA,hit:(e,n)=>damageEnemy(e,n),save,launch:()=>{if(launched)return;launched=true;Q.mud.s=4;removeShipSolids();placeShipAt('fjordheim');},get near(){return nearNPC&&nearNPC.key},ISLANDS,DOCKS,SAIL,ITEMS,TRADERS,CHESTS,board:boardShip,dock:dockAt,openGear,closeGear,giveItem,equip,dressPlayer,get shipAt(){return shipAt},shipTo:(x,z,h)=>{ship.position.x=x;ship.position.z=z;if(h!=null)SAIL.head=h;},scene,renderer,cam,raiderShip,shoreX,P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,openMenu,ship,tp:(x,z)=>P.pos.set(x,walkH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
+if(location.hash==='#debug')window.__fj={ROW,boat,rowLanding,boardRow,rowLand,fadeU,set __nofade(v){__nofade=v},QPICK,syncQuests,get grum(){return grumNPC},LAVA,hit:(e,n)=>damageEnemy(e,n),save,launch:()=>{if(launched)return;launched=true;Q.mud.s=4;removeShipSolids();placeShipAt('fjordheim');},get near(){return nearNPC&&nearNPC.key},ISLANDS,DOCKS,SAIL,ITEMS,TRADERS,CHESTS,board:boardShip,dock:dockAt,openGear,closeGear,giveItem,equip,dressPlayer,get shipAt(){return shipAt},shipTo:(x,z,h)=>{ship.position.x=x;ship.position.z=z;if(h!=null)SAIL.head=h;},scene,renderer,cam,raiderShip,shoreX,P,get Q(){return Q},npcs,get enemies(){return enemies},get mode(){return mode},logItems:()=>logItems,openMenu,ship,tp:(x,z)=>P.pos.set(x,walkH(x,z),z),CAMP,DENS,LOGS,HUT,stone};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 }
