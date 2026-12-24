@@ -36,11 +36,11 @@ At a glance:
 
 | | |
 |---|---|
-| Islands | The home island plus 10 islands you reach by dragon boat |
-| Quests | 13 quest lines (4 at home, 9 across the islands), tracked in a journal |
-| Items | 78 weapons, helmets, chest armour, boots, rings and amulets |
-| Traders | 11 (Ulf at home plus one on each island) |
-| Enemies | 23 enemy types, 10 of them bosses |
+| Islands | The home island plus 11 islands you reach by dragon boat |
+| Quests | 14 quest lines (4 at home, 10 across the islands), tracked in a journal |
+| Items | 86 weapons, helmets, chest armour, boots, rings and amulets |
+| Traders | 12 (Ulf at home plus one on each island) |
+| Enemies | 26 enemy types, 11 of them bosses |
 | Saving | 3 save slots plus an autosave, stored in the browser |
 | Devices | Keyboard and mouse, or touch with an on-screen joystick on phones and tablets |
 
@@ -75,6 +75,7 @@ At a glance:
 | Sturmwacht | Green meadows | Stone castle, Queen Sigrun, the Black Knight |
 | Funkelbucht | Purple-grey rock | Crystal, ruby and diamond coves, Kristalldrache |
 | Ulfsvik | Meadows | Second viking village, Jarl Ulfgar's three trials |
+| Erzholm | Brown rock, mountain | Gold mine and silver mine with rails and carts, dwarf forge, Goldschuppe the hoard dragon |
 
 ---
 
@@ -96,6 +97,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v10 | Make the village rowboat usable | Board, row, land on any beach or pier, saved position | `c6681a9` |
 | v11 | 2 pirate islands, a castle island, a gem-cove island, a 2nd viking village | 5 islands, 3 quests, 30 trader items, 10 enemy types | `6e7b784` |
 | v12 | Nordic music | Generated folk music with moods for title, village, sea and battle, and a key that changes per island | `224fe4c` |
+| v13 | A gold and silver island | Erzholm with two mines, a dwarf forge, a hoard dragon and the quest "Gold und Silber" | see git log |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
@@ -232,6 +234,7 @@ All models are built from boxes, cylinders, cones, spheres and extruded shapes:
 - **Longships:** `longship()` builds a planked hull with a dragon head, a stern scroll, shields along the sides, a mast and a striped sail. The same function makes the dragon boat, the raiders' ship, the pirate ship and the ghost ship with different colours.
 - **Special builders added in v11:**
   - `castle()`: walls, battlements, six towers, gate, keep, banners and well. It returns a local-to-world mapper so NPCs can be placed inside.
+- **Special builders added in v13:** `minePortal()` (timber-framed tunnel mouth set into the mountain), `rails()` (sleepers and rails that follow the ground from each mine towards the forge), `mineCart()`, `forge()` (furnace with fire and chimney smoke, anvil, quench barrel, roof) and `oreCluster()` for glowing gold and silver ore.
   - `gemCove()`: a horseshoe of rocks with glowing crystal clusters.
   - `skullRock()`, `goldPile()` and `pirateFlag()` (with a canvas-drawn skull texture).
 
@@ -283,6 +286,7 @@ Quest state is kept in one object, `Q`, which is saved as a whole. Each quest ha
 | Die Piratenkarte | Sturmwacht and the pirate islands | Beat both pirate captains, have the queen read the map, dig up the treasure |
 | Funkelsteine | Funkelbucht and Sturmwacht | Collect 3 crystals, 3 rubies and 1 diamond; Edda makes crowns; give one to the queen |
 | Der Wettstreit von Ulfsvik | Ulfsvik | Riddles, a timed beacon race and the giant wolf Graufell |
+| Gold und Silber | Erzholm | Collect gold and silver ore at the two mines, defeat the hoard dragon for its fire, and Eitri forges the Zwergenhammer |
 
 ### Sailing (v7)
 
@@ -375,6 +379,7 @@ The scripts are in `tools/test/`:
 | `fade.js` | Before and after screenshots of the tree fade |
 | `lava.js` | Lava colour and damage |
 | `phone2.js` | Phone-size layout with touch controls |
+| `erz.js` | Screenshots of Erzholm, the "Gold und Silber" quest from start to reward, then save and reload |
 | `music.js` | Renders each music mood offline to WAV, checks peak and loudness, and checks live mood switching and the music toggle |
 
 Each test fails on any JavaScript error. Screenshots were inspected by eye after every visual change.
@@ -403,6 +408,7 @@ Each patch uses two helpers:
 | `pf_rowboat` | v10: rowboat |
 | `pg_islands`, `ph_people`, `pi_quests2`, `pj_meta2` | v11: five new islands, their people and quests |
 | `pk_music` | v12: generated Nordic music |
+| `pl_mine` | v13: Erzholm, the gold and silver island |
 
 ### Rebuilding
 
