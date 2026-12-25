@@ -1,0 +1,25 @@
+const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');
+(async()=>{
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const ctx=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});const pg=await ctx.newPage();
+ const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ await pg.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:path.join(__dirname,'node_modules/three/build/three.min.js'),contentType:'application/javascript'}));
+ await pg.route('**/fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+ const html='<!doctype html><html lang="de"><head><meta charset="utf-8"></head><body>'+fs.readFileSync('../fjordheim.html','utf8')+'</body></html>';
+ await pg.route('http://local.test/**',r=>r.fulfill({body:html,contentType:'text/html'}));
+ await pg.goto('http://local.test/#debug');await pg.waitForFunction(()=>window.__fj&&__fj.mode==='title',null,{timeout:180000});
+ await pg.tap('#bNew');await pg.waitForTimeout(1000);
+ await pg.screenshot({path:'../ph-hud.png'});
+ await pg.evaluate(()=>{__fj.P.coins=300;__fj.giveItem('bartaxt',true);__fj.giveItem('lederstiefel');__fj.giveItem('kupferring',true);});
+ await pg.tap('#bGear');await pg.waitForTimeout(800);await pg.screenshot({path:'../ph-gear.png'});
+ await pg.tap('#bGearClose');await pg.waitForTimeout(300);
+ await pg.evaluate(()=>{__fj.launch();const d=__fj.DOCKS[0];__fj.tp(d.px,d.pz);});await pg.waitForTimeout(800);
+ await pg.tap('#bTalk');await pg.waitForTimeout(800);console.log('mode',await pg.evaluate(()=>__fj.mode));
+ await pg.evaluate(()=>{const d=__fj.DOCKS[1];__fj.shipTo(d.bx+d.ux*16,d.bz+d.uz*16,Math.atan2(-d.ux,-d.uz));});await pg.waitForTimeout(1500);
+ await pg.screenshot({path:'../ph-sail.png'});
+ await pg.tap('#bTalk');await pg.waitForFunction(()=>__fj.mode==='play',null,{timeout:240000});
+ await pg.evaluate(()=>{const I=__fj.ISLANDS[0];const [x,z]=I.tp;const dx=I.sx-x,dz=I.sz-z,l=Math.hypot(dx,dz);__fj.tp(x+dx/l*1.6,z+dz/l*1.6);});await pg.waitForTimeout(800);
+ await pg.tap('#bTalk');await pg.waitForTimeout(800);await pg.tap('#dlg button >> nth=0');await pg.waitForTimeout(800);
+ await pg.screenshot({path:'../ph-shop.png'});
+ console.log(errs.join('\n')||'no errors');await b.close();
+})();
