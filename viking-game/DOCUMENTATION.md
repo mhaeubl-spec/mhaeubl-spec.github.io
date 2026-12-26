@@ -100,6 +100,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v12 | Nordic music | Generated folk music with moods for title, village, sea and battle, and a key that changes per island | `224fe4c` |
 | v13 | A gold and silver island | Erzholm with two mines, a dwarf forge, a hoard dragon and the quest "Gold und Silber" | `687b352` |
 | v14 | A new village called New Fjordheim; a pirate ship stuck in a hill | Neu-Fjordheim with a palisade, an unfinished hall and the quest "Neu-Fjordheim"; beached wrecks now measure the ground under the whole hull | `c0eba9f` |
+| v15 | Walk into houses; the roof turns transparent inside; chests with silver or items | All 26 longhouses can be entered through an open door: walls collide, the floor is raised above the ground, and each house has a hearth, bed, table, shelf and barrels plus 43 chests in total | see git log |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
@@ -221,6 +222,7 @@ All islands are oriented toward the home island. `I.at(u, v)` turns island-local
 - **Instancing:** trees, bushes, grass tufts and rocks are `InstancedMesh`es, so thousands of plants render in a few draw calls.
 - **Wind:** plant materials get a vertex-shader injection (`onBeforeCompile`) that sways them by height.
 - **Tree fade (v9):** pines, birches, bushes and giant mushrooms share an extra shader injection. A tree fades when it is within 7 m of Eira, or close to the line from the camera to her. Faded trees are drawn with a 4 × 4 ordered dither pattern that keeps about 22 % of the pixels. This lets you see through trees without the sorting problems that real transparency causes. Fading is off on the title screen and while sailing.
+- **See-through roofs (v15):** roof materials get a shader injection (`roofMat()`). While Eira is inside a house, every roof fragment above that house's walls is dithered away, in the same 4×4 pattern as the tree fade. The shadow pass gets a matching depth material (`roofDepth()`), so the room is sunlit as well. The camera also tilts down to at least 60° and comes closer.
 - **Particles:** a custom point-sprite shader with two pools: glowing sparks and smoke. "Emitters" feed them for campfires, torches, the volcano, lava, the beacon and the gem sparkles.
 - **Lite mode:** lower pixel ratio and a 1024 px shadow map on phones.
 
@@ -244,6 +246,14 @@ All models are built from boxes, cylinders, cones, spheres and extruded shapes:
 ---
 
 ## 8. Gameplay systems
+
+### Walk-in houses (v15)
+
+- Every longhouse except Neu-Fjordheim's quest hall is open. `longhouse()` builds four walls with a doorway, a door standing open inward, a stone step and a plank floor.
+- Walls are capsule colliders (`addWall()`, checked in `collide()`). The old circles around each house stay in `solids` with the tag `house`, so nothing else gets placed inside, but `collide()` skips them.
+- The floor sits above the highest ground inside the house, so no hill pokes through it; the stone base reaches down to the ground. `walkH()` returns the floor height inside a house and on its door step, for Eira and for wandering villagers.
+- `furnish()` adds a hearth with a fire, a bed with fur and blanket, a table with stools, bowl, bread and mug, a shelf with pots, barrels and a shield. Big houses get a cauldron, a second bed and, in the chief's hall, benches.
+- Chests: one in each small house (sometimes two), two in each big house, 43 in all. Opening one gives silver (8–33, or 18–57 in big houses) or, with a 42 % chance, a piece of trader gear Eira doesn't own yet (up to 75 silver in value, 110 in big houses). Opened chests are saved in `Q.house`.
 
 ### Player and progression
 
@@ -384,6 +394,7 @@ The scripts are in `tools/test/`:
 | `lava.js` | Lava colour and damage |
 | `phone2.js` | Phone-size layout with touch controls |
 | `neu.js` | Screenshots of Neu-Fjordheim, the whole "Neu-Fjordheim" quest including the raid, save and reload during and after the raid |
+| `houses.js` | Ground under every house floor, walking in through the door with the keyboard (also into the chief's hall), walls holding from inside, roof fade, opening chests for silver and items, save and reload, screenshots inside |
 | `wrecks.js` | Measures how far the terrain reaches into each ship's hull and takes a screenshot of each ship |
 | `erz.js` | Screenshots of Erzholm, the "Gold und Silber" quest from start to reward, then save and reload |
 | `music.js` | Renders each music mood offline to WAV, checks peak and loudness, and checks live mood switching and the music toggle |
@@ -417,6 +428,7 @@ Each patch uses two helpers:
 | `pl_mine` | v13: Erzholm, the gold and silver island |
 | `pm_neu` | v14: Neu-Fjordheim |
 | `pn_ships` | v14: wreck placement that checks the ground under the whole hull |
+| `po_houses` | v15: walk-in longhouses, see-through roofs, furniture and chests |
 
 ### Rebuilding
 
@@ -469,6 +481,8 @@ The tests serve the game from a fake address and route the three.js CDN request 
 | Sword visible while rowing (v10) | Weapon stayed in the hand | Weapon hidden while rowing, restored on landing |
 | Sister-stone quest needed all ten islands (v11) | Quest code counted every island | It now uses only the five islands that have a rune stone |
 | Pirate and ghost wrecks stuck in a hill (v14) | Placement only checked the ground at the middle of the ship, so the bow could end up inside a slope (up to 7 m) | Many beach spots and headings are tested; the ground is measured under the whole hull and the keel rests on its highest point |
+| Roof shadow stayed on the floor inside houses (v15) | The shadow pass draws the roof's flat underside, which sat below the height limit used to hide the roof | The limit is now just above the wall tops; textured and plain roof parts also use separate shadow materials |
+| Bjarke blocked the door of his hall (v15) | He stood 2.3 m straight in front of it, which did not matter while the door was closed | He now stands beside the door |
 | Hidden parts showed anyway, and instanced stakes vanished (v14) | Static scenery is merged into a few big meshes at start-up; the merge ignores `visible` and does not understand instanced meshes | Parts that change during a quest, and instanced meshes, are added to the scene directly instead of the merged scenery |
 
 ---
