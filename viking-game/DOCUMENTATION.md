@@ -100,7 +100,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v12 | Nordic music | Generated folk music with moods for title, village, sea and battle, and a key that changes per island | `224fe4c` |
 | v13 | A gold and silver island | Erzholm with two mines, a dwarf forge, a hoard dragon and the quest "Gold und Silber" | `687b352` |
 | v14 | A new village called New Fjordheim; a pirate ship stuck in a hill | Neu-Fjordheim with a palisade, an unfinished hall and the quest "Neu-Fjordheim"; beached wrecks now measure the ground under the whole hull | `c0eba9f` |
-| v15 | Walk into houses; the roof turns transparent inside; chests with silver or items | All 26 longhouses can be entered through an open door: walls collide, the floor is raised above the ground, and each house has a hearth, bed, table, shelf and barrels plus 43 chests in total | see git log |
+| v15 | Walk into houses; the roof turns transparent inside; chests with silver or items | All 26 longhouses can be entered through an open door: walls collide, the floor is raised above the ground, and each house has a hearth, bed, table, shelf and barrels plus 43 chests in total | `f728c64` |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
