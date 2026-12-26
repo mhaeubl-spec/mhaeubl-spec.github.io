@@ -36,11 +36,11 @@ At a glance:
 
 | | |
 |---|---|
-| Islands | The home island plus 11 islands you reach by dragon boat |
-| Quests | 14 quest lines (4 at home, 10 across the islands), tracked in a journal |
-| Items | 86 weapons, helmets, chest armour, boots, rings and amulets |
-| Traders | 12 (Ulf at home plus one on each island) |
-| Enemies | 26 enemy types, 11 of them bosses |
+| Islands | The home island plus 12 islands you reach by dragon boat |
+| Quests | 15 quest lines (4 at home, 11 across the islands), tracked in a journal |
+| Items | 93 weapons, helmets, chest armour, boots, rings and amulets |
+| Traders | 13 (Ulf at home plus one on each island) |
+| Enemies | 30 enemy types, 12 of them bosses |
 | Saving | 3 save slots plus an autosave, stored in the browser |
 | Devices | Keyboard and mouse, or touch with an on-screen joystick on phones and tablets |
 
@@ -76,6 +76,7 @@ At a glance:
 | Funkelbucht | Purple-grey rock | Crystal, ruby and diamond coves, Kristalldrache |
 | Ulfsvik | Meadows | Second viking village, Jarl Ulfgar's three trials |
 | Erzholm | Brown rock, mountain | Gold mine and silver mine with rails and carts, dwarf forge, Goldschuppe the hoard dragon |
+| Neu-Fjordheim | Meadows and fields | New settlement of Fjordheim's people: palisade with gate and watchtower, unfinished great hall, fields, fish racks, sheep; sea raiders behind the hills |
 
 ---
 
@@ -98,6 +99,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v11 | 2 pirate islands, a castle island, a gem-cove island, a 2nd viking village | 5 islands, 3 quests, 30 trader items, 10 enemy types | `6e7b784` |
 | v12 | Nordic music | Generated folk music with moods for title, village, sea and battle, and a key that changes per island | `224fe4c` |
 | v13 | A gold and silver island | Erzholm with two mines, a dwarf forge, a hoard dragon and the quest "Gold und Silber" | `687b352` |
+| v14 | A new village called New Fjordheim; a pirate ship stuck in a hill | Neu-Fjordheim with a palisade, an unfinished hall and the quest "Neu-Fjordheim"; beached wrecks now measure the ground under the whole hull | see git log |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
@@ -234,6 +236,7 @@ All models are built from boxes, cylinders, cones, spheres and extruded shapes:
 - **Longships:** `longship()` builds a planked hull with a dragon head, a stern scroll, shields along the sides, a mast and a striped sail. The same function makes the dragon boat, the raiders' ship, the pirate ship and the ghost ship with different colours.
 - **Special builders added in v11:**
   - `castle()`: walls, battlements, six towers, gate, keep, banners and well. It returns a local-to-world mapper so NPCs can be placed inside.
+- **Special builders added in v14:** `palisade()` (a ring of sharpened stakes as instanced meshes, with a gate), `watchtower()`, `fishRack()`, `cropField()` and `hallFrame()` (the unfinished hall with scaffolding).
 - **Special builders added in v13:** `minePortal()` (timber-framed tunnel mouth set into the mountain), `rails()` (sleepers and rails that follow the ground from each mine towards the forge), `mineCart()`, `forge()` (furnace with fire and chimney smoke, anvil, quench barrel, roof) and `oreCluster()` for glowing gold and silver ore.
   - `gemCove()`: a horseshoe of rocks with glowing crystal clusters.
   - `skullRock()`, `goldPile()` and `pirateFlag()` (with a canvas-drawn skull texture).
@@ -286,6 +289,7 @@ Quest state is kept in one object, `Q`, which is saved as a whole. Each quest ha
 | Die Piratenkarte | Sturmwacht and the pirate islands | Beat both pirate captains, have the queen read the map, dig up the treasure |
 | Funkelsteine | Funkelbucht and Sturmwacht | Collect 3 crystals, 3 rubies and 1 diamond; Edda makes crowns; give one to the queen |
 | Der Wettstreit von Ulfsvik | Ulfsvik | Riddles, a timed beacon race and the giant wolf Graufell |
+| Neu-Fjordheim | Neu-Fjordheim and Fjordheim | Fetch roof beams, bring Chief Bjarke's old banner from home, defend the gate against a raid; the great hall is then finished and the banner raised |
 | Gold und Silber | Erzholm | Collect gold and silver ore at the two mines, defeat the hoard dragon for its fire, and Eitri forges the Zwergenhammer |
 
 ### Sailing (v7)
@@ -379,6 +383,8 @@ The scripts are in `tools/test/`:
 | `fade.js` | Before and after screenshots of the tree fade |
 | `lava.js` | Lava colour and damage |
 | `phone2.js` | Phone-size layout with touch controls |
+| `neu.js` | Screenshots of Neu-Fjordheim, the whole "Neu-Fjordheim" quest including the raid, save and reload during and after the raid |
+| `wrecks.js` | Measures how far the terrain reaches into each ship's hull and takes a screenshot of each ship |
 | `erz.js` | Screenshots of Erzholm, the "Gold und Silber" quest from start to reward, then save and reload |
 | `music.js` | Renders each music mood offline to WAV, checks peak and loudness, and checks live mood switching and the music toggle |
 
@@ -409,6 +415,8 @@ Each patch uses two helpers:
 | `pg_islands`, `ph_people`, `pi_quests2`, `pj_meta2` | v11: five new islands, their people and quests |
 | `pk_music` | v12: generated Nordic music |
 | `pl_mine` | v13: Erzholm, the gold and silver island |
+| `pm_neu` | v14: Neu-Fjordheim |
+| `pn_ships` | v14: wreck placement that checks the ground under the whole hull |
 
 ### Rebuilding
 
@@ -460,6 +468,8 @@ The tests serve the game from a fake address and route the three.js CDN request 
 | Could not reboard the rowboat after landing on a beach (v10) | Eira landed farther away than the boarding range | Larger talk range, a closer landing search, and the boat stops instead of bouncing when it hits land |
 | Sword visible while rowing (v10) | Weapon stayed in the hand | Weapon hidden while rowing, restored on landing |
 | Sister-stone quest needed all ten islands (v11) | Quest code counted every island | It now uses only the five islands that have a rune stone |
+| Pirate and ghost wrecks stuck in a hill (v14) | Placement only checked the ground at the middle of the ship, so the bow could end up inside a slope (up to 7 m) | Many beach spots and headings are tested; the ground is measured under the whole hull and the keel rests on its highest point |
+| Hidden parts showed anyway, and instanced stakes vanished (v14) | Static scenery is merged into a few big meshes at start-up; the merge ignores `visible` and does not understand instanced meshes | Parts that change during a quest, and instanced meshes, are added to the scene directly instead of the merged scenery |
 
 ---
 
