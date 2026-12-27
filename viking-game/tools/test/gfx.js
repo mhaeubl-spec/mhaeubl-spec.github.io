@@ -1,0 +1,22 @@
+// Measures how far the terrain rises into each ship's hull and screenshots each ship.
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const pg=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ const html='<!doctype html><html lang="de"><head><meta charset="utf-8"></head><body>'+fs.readFileSync('../fjordheim.html','utf8')+'</body></html>';
+ await pg.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:path.join(__dirname,'node_modules/three/build/three.min.js'),contentType:'application/javascript'}));
+ await pg.route('**/fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+ await pg.route('http://local.test/**',r=>r.fulfill({body:html,contentType:'text/html'}));
+ await pg.goto('http://local.test/#debug');await pg.waitForFunction(()=>window.__fj&&__fj.mode==='title',null,{timeout:120000});
+ await pg.click('#bNew');await pg.waitForTimeout(800);await pg.evaluate(()=>{__fj.launch();__fj.P.maxHp=99999;__fj.P.hp=99999;});
+ const tag=process.argv[2]||'a';const ev=(f,a)=>pg.evaluate(f,a),W=ms=>pg.waitForTimeout(ms);
+ await ev(()=>{for(const e of __fj.enemies)e.stun=9999;});
+ const shot=async(name,fn,arg)=>{await ev(fn,arg);await W(3500);await pg.screenshot({path:`../g-${tag}-${name}.png`});};
+ await shot('village',()=>{__fj.tp(2,14);__fj.cam.yaw=0.35;__fj.cam.pitch=.28;__fj.cam.dist=14;});
+ await shot('coast',()=>{const I=__fj.ISLANDS[0];__fj.tp(I.yard.x,I.yard.z);__fj.cam.yaw=Math.atan2(I.yard.x-I.x,I.yard.z-I.z)+2.6;__fj.cam.pitch=.22;__fj.cam.dist=16;});
+ await shot('forest',()=>{const I=__fj.ISLANDS.find(I=>I.id==='troll')||__fj.ISLANDS[3];__fj.tp(I.x+6,I.z+6);__fj.cam.yaw=1;__fj.cam.pitch=.3;__fj.cam.dist=12;});
+ await shot('sea',()=>{__fj.tp(0,40);__fj.cam.yaw=Math.PI;__fj.cam.pitch=.12;__fj.cam.dist=10;});
+ await shot('glint',()=>{__fj.tp(4,52);__fj.cam.yaw=Math.atan2(-34,-24);__fj.cam.pitch=.06;__fj.cam.dist=7;});
+ await shot('night-fire',()=>{const I=__fj.ISLANDS.find(I=>I.id==='glutholm');__fj.tp(I.x+14,I.z+10);__fj.cam.yaw=Math.atan2(14,10);__fj.cam.pitch=.3;__fj.cam.dist=14;});
+ await shot('gems',()=>{const I=__fj.ISLANDS.find(I=>I.gems||I.biome==='crystal'||I.id==='kristall')||__fj.ISLANDS[9];const p=(__fj.GEMP&&__fj.GEMP[0])||I;__fj.tp(p.x+5,p.z+5);__fj.cam.yaw=Math.PI/4;__fj.cam.pitch=.3;__fj.cam.dist=10;});
+ const t0=Date.now();let fr=await ev(()=>__fj.frames||0);await W(5000);
+ console.log('ERRORS:',errs.join('|')||'none');await b.close();})();

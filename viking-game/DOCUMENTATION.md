@@ -101,6 +101,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v13 | A gold and silver island | Erzholm with two mines, a dwarf forge, a hoard dragon and the quest "Gold und Silber" | `687b352` |
 | v14 | A new village called New Fjordheim; a pirate ship stuck in a hill | Neu-Fjordheim with a palisade, an unfinished hall and the quest "Neu-Fjordheim"; beached wrecks now measure the ground under the whole hull | `c0eba9f` |
 | v15 | Walk into houses; the roof turns transparent inside; chests with silver or items | All 26 longhouses can be entered through an open door: walls collide, the floor is raised above the ground, and each house has a hearth, bed, table, shelf and barrels plus 43 chests in total | `f728c64` |
+| v16 | Improve the graphics | Bloom, colour grading and vignette on desktops; water with ripples, sky reflection and sun glitter; drifting clouds in the sky; the camera moves in front of houses instead of cutting through them | see git log |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
@@ -223,6 +224,11 @@ All islands are oriented toward the home island. `I.at(u, v)` turns island-local
 - **Wind:** plant materials get a vertex-shader injection (`onBeforeCompile`) that sways them by height.
 - **Tree fade (v9):** pines, birches, bushes and giant mushrooms share an extra shader injection. A tree fades when it is within 7 m of Eira, or close to the line from the camera to her. Faded trees are drawn with a 4 × 4 ordered dither pattern that keeps about 22 % of the pixels. This lets you see through trees without the sorting problems that real transparency causes. Fading is off on the title screen and while sailing.
 - **See-through roofs (v15):** roof materials get a shader injection (`roofMat()`). While Eira is inside a house, every roof fragment above that house's walls is dithered away, in the same 4×4 pattern as the tree fade. The shadow pass gets a matching depth material (`roofDepth()`), so the room is sunlit as well. The camera also tilts down to at least 60° and comes closer.
+- **Post-processing (v16, desktop only):** the scene is drawn into a half-float HDR target with 4× MSAA. A bright pass and two blur levels (half and quarter size) make the bloom. The final pass does the ACES tone mapping itself, then adds a little saturation, cool shadows and warm light, a gentle contrast curve, a soft vignette and dithering against banding. Phones (`LITE`) and `?nopost` in the URL skip all of this and render directly as before.
+- **Glow without changing colours (v16):** flames, torches and glow sprites are made brighter than white so they bloom; the strongest colour channel is raised most, so orange stays orange. Materials that skip tone mapping (lava, gems, ore, the forge) get an input colour solved numerically, so that the ACES curve turns it back into their original colour.
+- **Water (v16):** the water no longer uses flat facets. Its shader computes the normal from the slope of the big swell (the same formula as `waveY`) plus four small ripple waves that fade out in the distance, reflects the sky at grazing angles (Fresnel), and has a sharp sun highlight.
+- **Sky clouds (v16):** the sky dome paints soft, slowly drifting clouds from fractal noise, shaded a little on one side, behind the low-poly 3D clouds.
+- **Camera and houses (v16):** if a house stands between the camera and Eira, the camera moves in front of it.
 - **Particles:** a custom point-sprite shader with two pools: glowing sparks and smoke. "Emitters" feed them for campfires, torches, the volcano, lava, the beacon and the gem sparkles.
 - **Lite mode:** lower pixel ratio and a 1024 px shadow map on phones.
 
@@ -394,6 +400,7 @@ The scripts are in `tools/test/`:
 | `lava.js` | Lava colour and damage |
 | `phone2.js` | Phone-size layout with touch controls |
 | `neu.js` | Screenshots of Neu-Fjordheim, the whole "Neu-Fjordheim" quest including the raid, save and reload during and after the raid |
+| `gfx.js` | Screenshots of the village, a coast, a forest, the sea, the volcano and the gem cove at 1280×720; run with a tag (`node gfx.js a`) to compare before and after |
 | `houses.js` | Ground under every house floor, walking in through the door with the keyboard (also into the chief's hall), walls holding from inside, roof fade, opening chests for silver and items, save and reload, screenshots inside |
 | `wrecks.js` | Measures how far the terrain reaches into each ship's hull and takes a screenshot of each ship |
 | `erz.js` | Screenshots of Erzholm, the "Gold und Silber" quest from start to reward, then save and reload |
@@ -429,6 +436,7 @@ Each patch uses two helpers:
 | `pm_neu` | v14: Neu-Fjordheim |
 | `pn_ships` | v14: wreck placement that checks the ground under the whole hull |
 | `po_houses` | v15: walk-in longhouses, see-through roofs, furniture and chests |
+| `pp_gfx` | v16: post-processing, water shader, sky clouds, camera in front of houses |
 
 ### Rebuilding
 
