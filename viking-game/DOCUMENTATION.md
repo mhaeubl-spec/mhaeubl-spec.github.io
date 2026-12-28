@@ -102,6 +102,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v14 | A new village called New Fjordheim; a pirate ship stuck in a hill | Neu-Fjordheim with a palisade, an unfinished hall and the quest "Neu-Fjordheim"; beached wrecks now measure the ground under the whole hull | `c0eba9f` |
 | v15 | Walk into houses; the roof turns transparent inside; chests with silver or items | All 26 longhouses can be entered through an open door: walls collide, the floor is raised above the ground, and each house has a hearth, bed, table, shelf and barrels plus 43 chests in total | `f728c64` |
 | v16 | Improve the graphics | Bloom, colour grading and vignette on desktops; water with ripples, sky reflection and sun glitter; drifting clouds in the sky; the camera moves in front of houses instead of cutting through them | `9310a43` |
+| v17 | Rebuild the models with more detail | Characters with eyes (iris, pupil, shine, lids), smile, fringe, beard braids, hands, bracers, belt gear and patterned hems; jagged pines and snow pines, fuller birches, bushes with berries, finer rocks; ropes and a ridge cap on the thatch | see git log |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
@@ -244,6 +245,7 @@ All models are built from boxes, cylinders, cones, spheres and extruded shapes:
 - **Longships:** `longship()` builds a planked hull with a dragon head, a stern scroll, shields along the sides, a mast and a striped sail. The same function makes the dragon boat, the raiders' ship, the pirate ship and the ghost ship with different colours.
 - **Special builders added in v11:**
   - `castle()`: walls, battlements, six towers, gate, keep, banners and well. It returns a local-to-world mapper so NPCs can be placed inside.
+- **More detail in v17:** `viking()` now adds coloured eyes (`o.eye`) with pupil, shine and upper lids, a smiling mouth, inner ears, a fringe when no helmet is worn, beard braids with gold beads, helmet rivets (helmets sit 5 cm higher so the eyes show), hands with fingers and a thumb, leather bracers, sleeve trims, a woven hem pattern (`o.pattern`), a V-neck trim, a belt buckle, pouch and knife, a cloak brooch, boot soles and extra leg wraps. `detailedPine()` builds pines from seven jagged tiers (`spiky()` pushes alternate rim points out and down like branch tips) with root flares, and the snow pine uses the same shape with snow on each tier. Birches have bark dashes, branches and eight leaf clumps; bushes have red berries; rocks use a finer, twice-jittered shape with a flat underside. Longhouses get a sill beam, a thatch ridge cap and rope bindings over the roof. On phones (`LITE`) trees and rocks use fewer tiers and segments. In the whole world this raises the triangle count from about 1.6 to 2.2 million, of which only the islands in view are drawn.
 - **Special builders added in v14:** `palisade()` (a ring of sharpened stakes as instanced meshes, with a gate), `watchtower()`, `fishRack()`, `cropField()` and `hallFrame()` (the unfinished hall with scaffolding).
 - **Special builders added in v13:** `minePortal()` (timber-framed tunnel mouth set into the mountain), `rails()` (sleepers and rails that follow the ground from each mine towards the forge), `mineCart()`, `forge()` (furnace with fire and chimney smoke, anvil, quench barrel, roof) and `oreCluster()` for glowing gold and silver ore.
   - `gemCove()`: a horseshoe of rocks with glowing crystal clusters.
@@ -400,6 +402,7 @@ The scripts are in `tools/test/`:
 | `lava.js` | Lava colour and damage |
 | `phone2.js` | Phone-size layout with touch controls |
 | `neu.js` | Screenshots of Neu-Fjordheim, the whole "Neu-Fjordheim" quest including the raid, save and reload during and after the raid |
+| `models.js` | Close-ups of faces and people, a forest, the home wood, the snow island and a roof; run with a tag to compare before and after |
 | `gfx.js` | Screenshots of the village, a coast, a forest, the sea, the volcano and the gem cove at 1280×720; run with a tag (`node gfx.js a`) to compare before and after |
 | `houses.js` | Ground under every house floor, walking in through the door with the keyboard (also into the chief's hall), walls holding from inside, roof fade, opening chests for silver and items, save and reload, screenshots inside |
 | `wrecks.js` | Measures how far the terrain reaches into each ship's hull and takes a screenshot of each ship |
@@ -437,6 +440,7 @@ Each patch uses two helpers:
 | `pn_ships` | v14: wreck placement that checks the ground under the whole hull |
 | `po_houses` | v15: walk-in longhouses, see-through roofs, furniture and chests |
 | `pp_gfx` | v16: post-processing, water shader, sky clouds, camera in front of houses |
+| `pq_models` | v17: more detailed characters, trees, bushes, rocks and roofs |
 
 ### Rebuilding
 
