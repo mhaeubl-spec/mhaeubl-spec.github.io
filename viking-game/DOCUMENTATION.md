@@ -102,7 +102,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v14 | A new village called New Fjordheim; a pirate ship stuck in a hill | Neu-Fjordheim with a palisade, an unfinished hall and the quest "Neu-Fjordheim"; beached wrecks now measure the ground under the whole hull | `c0eba9f` |
 | v15 | Walk into houses; the roof turns transparent inside; chests with silver or items | All 26 longhouses can be entered through an open door: walls collide, the floor is raised above the ground, and each house has a hearth, bed, table, shelf and barrels plus 43 chests in total | `f728c64` |
 | v16 | Improve the graphics | Bloom, colour grading and vignette on desktops; water with ripples, sky reflection and sun glitter; drifting clouds in the sky; the camera moves in front of houses instead of cutting through them | `9310a43` |
-| v17 | Rebuild the models with more detail | Characters with eyes (iris, pupil, shine, lids), smile, fringe, beard braids, hands, bracers, belt gear and patterned hems; jagged pines and snow pines, fuller birches, bushes with berries, finer rocks; ropes and a ridge cap on the thatch | see git log |
+| v17 | Rebuild the models with more detail | Characters with eyes (iris, pupil, shine, lids), smile, fringe, beard braids, hands, bracers, belt gear and patterned hems; jagged pines and snow pines, fuller birches, bushes with berries, finer rocks; ropes and a ridge cap on the thatch | `cbc8acf` |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
