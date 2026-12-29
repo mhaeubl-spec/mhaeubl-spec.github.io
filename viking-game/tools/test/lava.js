@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const pg=await (await b.newContext({viewport:{width:800,height:500}})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ const html='<!doctype html><html lang="de"><head><meta charset="utf-8"></head><body>'+fs.readFileSync('../fjordheim.html','utf8')+'</body></html>';
+ await pg.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:path.join(__dirname,'node_modules/three/build/three.min.js'),contentType:'application/javascript'}));
+ await pg.route('**/fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+ await pg.route('http://local.test/**',r=>r.fulfill({body:html,contentType:'text/html'}));
+ await pg.goto('http://local.test/#debug');await pg.waitForFunction(()=>window.__fj&&__fj.mode==='title',null,{timeout:90000});await pg.click('#bNew');await pg.waitForTimeout(500);
+ await pg.evaluate(()=>{__fj.launch();__fj.P.maxHp=999;__fj.P.hp=999;const I=__fj.ISLANDS.find(I=>I.id==='glutholm');const l=__fj.LAVA.slice().sort((a,b)=>Math.hypot(a.x-I.yard.x,a.z-I.yard.z)-Math.hypot(b.x-I.yard.x,b.z-I.yard.z))[0];
+   for(const e of __fj.enemies)e.hp=0;__fj.tp(l.x+l.r+2,l.z+1);__fj.cam.yaw=Math.PI/2;__fj.cam.pitch=.55;__fj.cam.dist=8;});
+ await pg.waitForTimeout(3500);await pg.screenshot({path:'../q-lava.png'});console.log('ERR',errs.join('|')||'none');await b.close();})();

@@ -1,0 +1,2 @@
+rep("Mit dem Drachenboot segelst du zu fünf Inseln mit Strand, Felsen, Schnee, Trollwald und Vulkan,","Mit dem Drachenboot segelst du zu zehn Inseln mit Strand, Felsen, Schnee, Trollwald, Vulkan, Pirateninseln, einer Ritterburg, Edelsteinbuchten und einem zweiten Wikingerdorf,")
+rep("ein Wettlauf mit glühender Glut. Tagebuch","ein Wettlauf mit glühender Glut, eine Piratenschatzkarte und die Prüfungen von Ulfsvik. Tagebuch")
