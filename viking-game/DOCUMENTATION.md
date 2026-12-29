@@ -103,6 +103,7 @@ The game grew over a series of requests. Each step was built, tested in a real b
 | v15 | Walk into houses; the roof turns transparent inside; chests with silver or items | All 26 longhouses can be entered through an open door: walls collide, the floor is raised above the ground, and each house has a hearth, bed, table, shelf and barrels plus 43 chests in total | `f728c64` |
 | v16 | Improve the graphics | Bloom, colour grading and vignette on desktops; water with ripples, sky reflection and sun glitter; drifting clouds in the sky; the camera moves in front of houses instead of cutting through them | `9310a43` |
 | v17 | Rebuild the models with more detail | Characters with eyes (iris, pupil, shine, lids), smile, fringe, beard braids, hands, bracers, belt gear and patterned hems; jagged pines and snow pines, fuller birches, bushes with berries, finer rocks; ropes and a ridge cap on the thatch | `cbc8acf` |
+| v18 | Rebuild animals, monsters, longship and props | Wolves with ruff, fur tufts, fangs, bushy tail and toes; crabs with shell bumps, eye stalks, jointed legs and toothed pincers; fire lizards with flank scales, belly bands, teeth, slit pupils, claws and a ringed tail; sheep with faces, ears and hooves; trolls with big noses, pointed ears, tusks and warts; skeletons with eye sockets, glowing eyes and teeth; longships with clinker planks, keel, steering oar, shield rims, dragon eyes and side ropes; barrels, crates, market stalls and the sheep pen fence with more parts | see git log |
 
 Up to v6 the game was edited directly as one HTML file. From v7 on, every change was written as a patch script, so the history of each feature stays readable and the whole game can be rebuilt from scratch (section 11).
 
@@ -246,6 +247,7 @@ All models are built from boxes, cylinders, cones, spheres and extruded shapes:
 - **Special builders added in v11:**
   - `castle()`: walls, battlements, six towers, gate, keep, banners and well. It returns a local-to-world mapper so NPCs can be placed inside.
 - **More detail in v17:** `viking()` now adds coloured eyes (`o.eye`) with pupil, shine and upper lids, a smiling mouth, inner ears, a fringe when no helmet is worn, beard braids with gold beads, helmet rivets (helmets sit 5 cm higher so the eyes show), hands with fingers and a thumb, leather bracers, sleeve trims, a woven hem pattern (`o.pattern`), a V-neck trim, a belt buckle, pouch and knife, a cloak brooch, boot soles and extra leg wraps. `detailedPine()` builds pines from seven jagged tiers (`spiky()` pushes alternate rim points out and down like branch tips) with root flares, and the snow pine uses the same shape with snow on each tier. Birches have bark dashes, branches and eight leaf clumps; bushes have red berries; rocks use a finer, twice-jittered shape with a flat underside. Longhouses get a sill beam, a thatch ridge cap and rope bindings over the roof. On phones (`LITE`) trees and rocks use fewer tiers and segments. In the whole world this raises the triangle count from about 1.6 to 2.2 million, of which only the islands in view are drawn.
+- **More detail in v18:** `wolfModel`, `crabModel` and `lizardModel` were rewritten with the same return value `{g,body,head,legs,tail,mat,headZ}`, so `animWolf` and the enemy code work unchanged. `sheepModel` got a face, ears, a nose, hooves and more wool. `viking()` has two new options: `troll` (used by `TROLL_LOOK`: big nose, nostrils, brow ridge, pointed ears, tusks, warts) and `bones` (skeleton pirates: dark eye sockets with glowing red eyes, a nose hole and a row of teeth). `longship()` adds four clinker plank lines, a curved keel, a steering oar, dragon eyes, nostrils and neck fins, a rim and strap on every shield, side ropes and a mast top. `barrel()` has four hoops, staves and a lid; `crate()` has frames, a diagonal brace and nails; `stallFrame()` gives every market stall front planks, cross beams and a fringe on the awning; the sheep pen posts have pointed tops and rope bindings.
 - **Special builders added in v14:** `palisade()` (a ring of sharpened stakes as instanced meshes, with a gate), `watchtower()`, `fishRack()`, `cropField()` and `hallFrame()` (the unfinished hall with scaffolding).
 - **Special builders added in v13:** `minePortal()` (timber-framed tunnel mouth set into the mountain), `rails()` (sleepers and rails that follow the ground from each mine towards the forge), `mineCart()`, `forge()` (furnace with fire and chimney smoke, anvil, quench barrel, roof) and `oreCluster()` for glowing gold and silver ore.
   - `gemCove()`: a horseshoe of rocks with glowing crystal clusters.
@@ -402,6 +404,7 @@ The scripts are in `tools/test/`:
 | `lava.js` | Lava colour and damage |
 | `phone2.js` | Phone-size layout with touch controls |
 | `neu.js` | Screenshots of Neu-Fjordheim, the whole "Neu-Fjordheim" quest including the raid, save and reload during and after the raid |
+| `creatures.js` | Spawns rows of animals and monsters in the village for close-ups, plus the sheep pen, the market stall and the longship; run with a tag to compare before and after |
 | `models.js` | Close-ups of faces and people, a forest, the home wood, the snow island and a roof; run with a tag to compare before and after |
 | `gfx.js` | Screenshots of the village, a coast, a forest, the sea, the volcano and the gem cove at 1280×720; run with a tag (`node gfx.js a`) to compare before and after |
 | `houses.js` | Ground under every house floor, walking in through the door with the keyboard (also into the chief's hall), walls holding from inside, roof fade, opening chests for silver and items, save and reload, screenshots inside |
@@ -441,6 +444,7 @@ Each patch uses two helpers:
 | `po_houses` | v15: walk-in longhouses, see-through roofs, furniture and chests |
 | `pp_gfx` | v16: post-processing, water shader, sky clouds, camera in front of houses |
 | `pq_models` | v17: more detailed characters, trees, bushes, rocks and roofs |
+| `pr_creatures` | v18: more detailed animals, monsters, longship and props |
 
 ### Rebuilding
 

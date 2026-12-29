@@ -1,0 +1,25 @@
+// Measures how far the terrain rises into each ship's hull and screenshots each ship.
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const pg=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ const html='<!doctype html><html lang="de"><head><meta charset="utf-8"></head><body>'+fs.readFileSync('../fjordheim.html','utf8')+'</body></html>';
+ await pg.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:path.join(__dirname,'node_modules/three/build/three.min.js'),contentType:'application/javascript'}));
+ await pg.route('**/fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+ await pg.route('http://local.test/**',r=>r.fulfill({body:html,contentType:'text/html'}));
+ await pg.goto('http://local.test/#debug');await pg.waitForFunction(()=>window.__fj&&__fj.mode==='title',null,{timeout:120000});
+ await pg.click('#bNew');await pg.waitForTimeout(800);await pg.evaluate(()=>{__fj.launch();__fj.P.maxHp=99999;__fj.P.hp=99999;});
+ const tag=process.argv[2]||'a';const ev=(f,a)=>pg.evaluate(f,a),W=ms=>pg.waitForTimeout(ms);
+ await ev(()=>{for(const e of __fj.enemies)e.stun=9999;});
+ const shot=async(name,fn,arg)=>{await ev(fn,arg);await W(3500);await pg.screenshot({path:`../c-${tag}-${name}.png`});};
+ await ev(()=>{window.row=(list,cx,cz,gap)=>{for(const e of __fj.enemies.filter(e=>e.mark))e.m.g.visible=false;
+   list.forEach((t,i)=>{const e=__fj.spawnEnemy(t,cx+(i-(list.length-1)/2)*gap,cz);e.mark=1;e.stun=99999;e.face=0;e.m.g.rotation.y=.35;});};});
+ await shot('beasts',()=>{__fj.tp(4,22);row(['wolf','icewolf','crab','salamander'],4,18.5,1.9);__fj.P.m.g.visible=false;__fj.cam.yaw=0;__fj.cam.pitch=.28;__fj.cam.dist=5.5;});
+ await shot('wolf',()=>{__fj.tp(1.15,20.6);__fj.cam.yaw=0;__fj.cam.pitch=.2;__fj.cam.dist=2.4;});
+ await shot('lizard',()=>{__fj.tp(6.85,20.4);__fj.cam.yaw=.5;__fj.cam.pitch=.3;__fj.cam.dist=2.6;});
+ await shot('monsters',()=>{__fj.tp(4,8);row(['troll','knochenpirat','grubentroll'],4,4.5,2.2);__fj.cam.yaw=0;__fj.cam.pitch=.15;__fj.cam.dist=5.5;});
+ await shot('troll',()=>{__fj.tp(1.8,6.6);__fj.cam.yaw=.2;__fj.cam.pitch=.05;__fj.cam.dist=2.4;});
+ await shot('skull',()=>{__fj.tp(4,6.4);__fj.cam.yaw=0;__fj.cam.pitch=.0;__fj.cam.dist=1.7;});
+ await shot('sheep',()=>{__fj.tp(__fj.PEN.x+2.5,__fj.PEN.z+5.5);__fj.cam.yaw=.6;__fj.cam.pitch=.35;__fj.cam.dist=5;});
+ await shot('ship',()=>{const s=__fj.ship.position;__fj.tp(s.x,s.z);__fj.P.m.g.visible=false;__fj.cam.yaw=5.2;__fj.cam.pitch=.3;__fj.cam.dist=12;});
+ await shot('stall',()=>{__fj.tp(-12,22.5);__fj.cam.yaw=0;__fj.cam.pitch=.25;__fj.cam.dist=5;});
+ console.log('ERRORS:',errs.join('|')||'none');await b.close();})();

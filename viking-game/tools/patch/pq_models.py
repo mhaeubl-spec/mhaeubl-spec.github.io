@@ -98,7 +98,7 @@ rep("  g.add(mesh(new T.CylinderGeometry(.14,.14,len+1.8,6),rW,0,apex-.05,0).rot
    g.add(mesh(new T.CylinderGeometry(.42,.42,len+1.55,8,1,false,0,Math.PI),cap,0,apex-.32,0).rotateZ(Math.PI/2));
    const n=Math.max(3,Math.round(len/2.6));
    for(let i=0;i<n;i++){const x=-len/2+(i+.5)*len/n;for(const sz of[-1,1]){const b=mesh(new T.BoxGeometry(.07,.05,side*.98),rope,x,(apex+ry-r/2)/2+.045,sz*side/4+sz*.03);b.rotation.x=sz*Math.PI/3;g.add(b);}}}""")
-rep("window.__fj={","window.__fj={viking,")
+rep("window.__fj={","window.__fj={viking,spawnEnemy,ship,PEN,")
 # helmets sit a little higher, so the rim no longer hides the eyes
 _i=s.index("  if(o.helmet){const hc=");_j=s.index("  head.add(h.mesh(mat));",_i);_b=s[_i:_j]
 for _a,_c in [(",0,.04,0",",0,.095,0"),("Math.sin(a)*.315,.04,","Math.sin(a)*.315,.095,"),("hc,0,-.03,.292","hc,0,.015,.292"),(".31*s,.16,0",".31*s,.21,0"),(".45*s,.32,0",".45*s,.37,0"),(".29*s,.14+i*.05",".29*s,.19+i*.05")]:
